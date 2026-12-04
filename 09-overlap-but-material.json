@@ -1,0 +1,146 @@
+{
+  "name": "09-overlap-but-material",
+  "description": "Large uncertainties make the intervals overlap, but the central estimates differ by more than the materiality flag.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 40,
+      "materiality_pct": 30,
+      "outcome": "P2d"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 100,
+        "unc_pct": 60
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 7.0,
+        "unc_pct": 60
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 7.4,
+        "unc_pct": 60
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 100,
+      "sigma_A": 30.61280741547924,
+      "B": 63.072,
+      "sigma_B": 18.8495399478377,
+      "d": -36.928,
+      "sigma_d": 35.95064859084395,
+      "z_stat": -1.0271859186820058,
+      "band_A_contains_B": true,
+      "band_B_contains_A": true,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "pass",
+      "rel_diff": -0.36928,
+      "material": true,
+      "eu_significant": false,
+      "status": "agreement_review"
+    },
+    "units": [
+      {
+        "A": 100,
+        "sigma_A": 30.61280741547924,
+        "B": 63.072,
+        "sigma_B": 18.8495399478377,
+        "d": -36.928,
+        "sigma_d": 35.95064859084395,
+        "z_stat": -1.0271859186820058,
+        "band_A_contains_B": true,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": -0.36928,
+        "material": true,
+        "eu_significant": false,
+        "status": "agreement_review",
+        "unit": "Site",
+        "n_readings": 2
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 100,
+      "sigma_L4": 30.61280741547924,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 100,
+      "sigma_compared_inventory": 30.61280741547924,
+      "site_level": 63.072,
+      "sigma_site_level": 18.8495399478377
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": -36.928,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 100
+      },
+      {
+        "key": "unexplained",
+        "value": -36.928
+      },
+      {
+        "key": "site_level",
+        "value": 63.072
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 100,
+          "sigma": 30.61280741547924,
+          "U95_pct": 60.0
+        },
+        "site_based": {
+          "value": 63.072,
+          "sigma": 18.8495399478377,
+          "U95_pct": 58.57499274307284
+        },
+        "L4_plus_diff": {
+          "value": 63.072,
+          "sigma": 47.218567449252106,
+          "U95_pct": 146.73181697442516
+        },
+        "L4_plus_adj": {
+          "value": 100.0,
+          "sigma": 30.61280741547924,
+          "U95_pct": 60.0
+        }
+      },
+      "selected": {
+        "key": "L4_as_L5",
+        "value": 100,
+        "sigma": 30.61280741547924,
+        "U95_pct": 60.0
+      },
+      "outcome": "P2d"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

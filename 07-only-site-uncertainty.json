@@ -1,0 +1,151 @@
+{
+  "name": "07-only-site-uncertainty",
+  "description": "Inventory uncertainty not entered. Only the site-level band is used.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 25,
+      "outcome": "P1"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 30,
+        "unc_pct": 0
+      },
+      {
+        "id": "s2",
+        "unit": "Site",
+        "annual_t": 20,
+        "unc_pct": 0
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 5.0,
+        "unc_pct": 30
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 6.5,
+        "unc_pct": 30
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 50,
+      "sigma_A": 0.0,
+      "B": 50.37,
+      "sigma_B": 10.708416907698934,
+      "d": 0.36999999999999744,
+      "sigma_d": 10.708416907698934,
+      "z_stat": 0.0345522595159684,
+      "band_A_contains_B": null,
+      "band_B_contains_A": true,
+      "quantified_A": false,
+      "quantified_B": true,
+      "agreement": "pass",
+      "rel_diff": 0.007399999999999949,
+      "material": false,
+      "eu_significant": false,
+      "status": "agreement"
+    },
+    "units": [
+      {
+        "A": 50,
+        "sigma_A": 0.0,
+        "B": 50.37,
+        "sigma_B": 10.708416907698934,
+        "d": 0.36999999999999744,
+        "sigma_d": 10.708416907698934,
+        "z_stat": 0.0345522595159684,
+        "band_A_contains_B": null,
+        "band_B_contains_A": true,
+        "quantified_A": false,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": 0.007399999999999949,
+        "material": false,
+        "eu_significant": false,
+        "status": "agreement",
+        "unit": "Site",
+        "n_readings": 2
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 50,
+      "sigma_L4": 0.0,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 50,
+      "sigma_compared_inventory": 0.0,
+      "site_level": 50.37,
+      "sigma_site_level": 10.708416907698934
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": 0.36999999999999744,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 50
+      },
+      {
+        "key": "unexplained",
+        "value": 0.36999999999999744
+      },
+      {
+        "key": "site_level",
+        "value": 50.37
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 50,
+          "sigma": 0.0,
+          "U95_pct": 0.0
+        },
+        "site_based": {
+          "value": 50.37,
+          "sigma": 10.708416907698934,
+          "U95_pct": 41.66788062443854
+        },
+        "L4_plus_diff": {
+          "value": 50.37,
+          "sigma": 10.708416907698934,
+          "U95_pct": 41.66788062443854
+        },
+        "L4_plus_adj": {
+          "value": 50.0,
+          "sigma": 0.0,
+          "U95_pct": 0.0
+        }
+      },
+      "selected": {
+        "key": "L4_as_L5",
+        "value": 50,
+        "sigma": 0.0,
+        "U95_pct": 0.0
+      },
+      "outcome": "P1"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

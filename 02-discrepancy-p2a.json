@@ -1,0 +1,183 @@
+{
+  "name": "02-discrepancy-p2a",
+  "description": "Site-level about twice the inventory. Two quantified causes; outcome P2a (updated Level 4).",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 15,
+      "outcome": "P2a"
+    },
+    "sources": [
+      {
+        "id": "tank",
+        "unit": "Site",
+        "annual_t": 50,
+        "unc_pct": 30
+      },
+      {
+        "id": "fug",
+        "unit": "Site",
+        "annual_t": 20,
+        "unc_pct": 50
+      },
+      {
+        "id": "vent",
+        "unit": "Site",
+        "annual_t": 10,
+        "unc_pct": 40
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 18.0,
+        "unc_pct": 20
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 20.0,
+        "unc_pct": 20
+      }
+    ],
+    "adjustments": [
+      {
+        "cause": "missing_source",
+        "label": "Unlisted compressor vent",
+        "value": 45,
+        "annual_t": 45,
+        "unc_pct": 35
+      },
+      {
+        "cause": "method_error",
+        "label": "Tank flash factor corrected",
+        "value": 20,
+        "annual_t": 20,
+        "unc_pct": 40
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 80,
+      "sigma_A": 9.42169624456281,
+      "B": 166.44,
+      "sigma_B": 19.58625471738202,
+      "d": 86.44,
+      "sigma_d": 21.734528611841995,
+      "z_stat": 3.977081884025928,
+      "band_A_contains_B": false,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "fail",
+      "rel_diff": 1.0805,
+      "material": true,
+      "eu_significant": true,
+      "status": "discrepancy"
+    },
+    "units": [
+      {
+        "A": 80,
+        "sigma_A": 9.42169624456281,
+        "B": 166.44,
+        "sigma_B": 19.58625471738202,
+        "d": 86.44,
+        "sigma_d": 21.734528611841995,
+        "z_stat": 3.977081884025928,
+        "band_A_contains_B": false,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": 1.0805,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Site",
+        "n_readings": 2
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 80,
+      "sigma_L4": 9.42169624456281,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 80,
+      "sigma_compared_inventory": 9.42169624456281,
+      "site_level": 166.44,
+      "sigma_site_level": 19.58625471738202
+    },
+    "adjustments": {
+      "explained": 65.0,
+      "residual": 21.439999999999998,
+      "explained_annual": 65.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 80
+      },
+      {
+        "key": "adjustment",
+        "cause": "missing_source",
+        "value": 45
+      },
+      {
+        "key": "adjustment",
+        "cause": "method_error",
+        "value": 20
+      },
+      {
+        "key": "unexplained",
+        "value": 21.439999999999998
+      },
+      {
+        "key": "site_level",
+        "value": 166.44
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 80,
+          "sigma": 9.42169624456281,
+          "U95_pct": 23.082731640774234
+        },
+        "site_based": {
+          "value": 166.44,
+          "sigma": 19.58625471738202,
+          "U95_pct": 23.064379859466772
+        },
+        "L4_plus_diff": {
+          "value": 166.44,
+          "sigma": 23.688775698709872,
+          "U95_pct": 27.895426103892696
+        },
+        "L4_plus_adj": {
+          "value": 145.0,
+          "sigma": 13.038549564010616,
+          "U95_pct": 17.624198314552572
+        }
+      },
+      "selected": {
+        "key": "L4_plus_adj",
+        "value": 145.0,
+        "sigma": 13.038549564010616,
+        "U95_pct": 17.624198314552572
+      },
+      "outcome": "P2a"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

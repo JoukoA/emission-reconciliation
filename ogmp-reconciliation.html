@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory vs Site-Level Reconciliation Tool (OGMP 2.0 Level 4 to 5) | Aroheina.Online</title>
+<meta name="description" content="Free tool: reconcile a bottom-up methane inventory with top-down site-level measurements. See the gap, uncertainty overlap and Level 5 estimate for OGMP 2.0, with a note on Article 12 of the EU methane regulation. Runs in your browser.">
+<link rel="canonical" href="https://aroheina.online/tools/ogmp-reconciliation/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="author" content="Jouko Aroheinä">
+<meta property="og:site_name" content="Aroheina.Online">
+<meta property="og:locale" content="en_GB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inventory vs Site-Level Reconciliation Tool">
+<meta property="og:description" content="Compare bottom-up and top-down methane estimates, see the uncertainty overlap and build the OGMP 2.0 Level 5 estimate.">
+<meta property="og:url" content="https://aroheina.online/tools/ogmp-reconciliation/">
+<meta property="og:image" content="https://aroheina.online/og-default.png">
+<style>
+@font-face{font-family:"Laconic Lemming";src:url(/fonts/LaconicLemming-Light.woff2) format("woff2"),url(/fonts/LaconicLemming-Light.ttf) format("truetype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Laconic Lemming";src:url(/fonts/LaconicLemming-Regular.woff2) format("woff2"),url(/fonts/LaconicLemming-Regular.ttf) format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Laconic Lemming";src:url(/fonts/LaconicLemming-Italic.woff2) format("woff2"),url(/fonts/LaconicLemming-Italic.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Laconic Lemming";src:url(/fonts/LaconicLemming-Bold.woff2) format("woff2"),url(/fonts/LaconicLemming-Bold.ttf) format("truetype");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:light;--font:"Laconic Lemming",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--paper:#edf2f2;--ink:#212929;--muted:#475656;--rule:#c3cfcf;--wash:#e0e8e8;--accent:#1c5a66;--accent-deep:#11373f;--foot-bg:#212929;--foot-ink:#edf2f2;--bad:#a8392f;--warn:#8a5a00;--pattern-opacity:.24;--wide:68rem;--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;--s5:4.5rem;--s6:clamp(4rem,10vw,8rem)}
+:root[data-theme=dark]{--paper:#151c1c;--ink:#e6eeee;--muted:#a3b4b4;--rule:#2d3a3a;--wash:#1c2626;--accent:#8fcad5;--accent-deep:#b9e2e9;--foot-bg:#0f1515;--foot-ink:#e6eeee;--pattern-opacity:.3;--bad:#e58a80;--warn:#e0b25a;color-scheme:dark}
+*,*:before,*:after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:400;font-size:clamp(1.15rem,1.07rem + .4vw,1.3rem);line-height:1.6;font-kerning:normal;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:.06em}
+a:hover{color:var(--accent-deep);text-decoration-thickness:.13em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:.6rem 1rem;z-index:30}
+.skip:focus{left:0}
+.wrap{width:min(100% - 2.5rem,var(--wide));margin-inline:auto}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.12;letter-spacing:-.02em}
+h1{font-weight:300;font-size:clamp(2.5rem,6vw,4.5rem);letter-spacing:-.035em;line-height:1.02;margin-bottom:var(--s3);text-wrap:balance}
+h3{font-size:1.3rem;margin:var(--s3) 0 var(--s1)}
+.dek{font-weight:300;font-size:clamp(1.3rem,1.1rem + .9vw,1.75rem);line-height:1.4;color:var(--muted);margin:0 0 var(--s3);max-width:38rem;text-wrap:pretty;letter-spacing:-.01em}
+main{padding-block:var(--s4) 0}
+.site-header{padding-block:1.5rem;border-bottom:1px solid var(--rule)}
+.site-header .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:baseline;justify-content:space-between}
+.brand{font-size:1.3rem;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.brand:hover{color:var(--accent)}
+.site-nav{display:flex;flex-wrap:wrap;gap:.3rem 1.75rem;font-size:1.05rem}
+.site-nav a{color:var(--ink);text-decoration:none;padding-block:.2rem;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--accent)}
+.site-nav a[aria-current=page]{border-bottom-color:var(--ink)}
+.theme-toggle{font:inherit;font-size:1.05rem;color:var(--ink);background:none;border:0;border-bottom:2px solid transparent;padding:.2rem 0;cursor:pointer}
+.theme-toggle:hover{color:var(--accent)}
+.site-footer{margin-top:var(--s6);padding-block:var(--s4) var(--s5);background:var(--foot-bg);color:var(--foot-ink);font-size:1rem;line-height:1.6}
+.site-footer p{margin:0 0 .6rem;max-width:40rem}
+.site-footer p:first-child{font-size:1.5rem;font-weight:300;line-height:1.25;letter-spacing:-.015em;margin-bottom:var(--s2)}
+.site-footer a{color:var(--foot-ink);text-decoration-color:color-mix(in srgb,var(--foot-ink) 45%,transparent)}
+.hero-field{position:relative;overflow:hidden;margin-top:calc(var(--s4) * -1)}
+.hero-field:before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--ink);opacity:var(--pattern-opacity);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cg transform='translate%2813.60 13.60%29 scale%281.15%29'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='6.5' r='2.2'/%3E%3Ccircle cx='24.2' cy='20.8' r='2.2'/%3E%3Ccircle cx='7.8' cy='20.8' r='2.2'/%3E%3C/g%3E%3Cg transform='translate%2877.60 77.60%29 scale%281.15%29 rotate%28180 16 16%29'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='6.5' r='2.2'/%3E%3Ccircle cx='24.2' cy='20.8' r='2.2'/%3E%3Ccircle cx='7.8' cy='20.8' r='2.2'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(to bottom left,#000 5%,transparent 78%);mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cg transform='translate%2813.60 13.60%29 scale%281.15%29'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='6.5' r='2.2'/%3E%3Ccircle cx='24.2' cy='20.8' r='2.2'/%3E%3Ccircle cx='7.8' cy='20.8' r='2.2'/%3E%3C/g%3E%3Cg transform='translate%2877.60 77.60%29 scale%281.15%29 rotate%28180 16 16%29'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='6.5' r='2.2'/%3E%3Ccircle cx='24.2' cy='20.8' r='2.2'/%3E%3Ccircle cx='7.8' cy='20.8' r='2.2'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(to bottom left,#000 5%,transparent 78%);-webkit-mask-size:128px 128px,100% 100%;mask-size:128px 128px,100% 100%;-webkit-mask-repeat:repeat,no-repeat;mask-repeat:repeat,no-repeat;-webkit-mask-composite:source-in;mask-composite:intersect}
+.hero{position:relative;padding-block:var(--s4) var(--s4)}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);line-height:.98;letter-spacing:-.045em;max-width:16ch;margin-bottom:var(--s3)}
+.block{border-top:1px solid var(--ink);padding-top:var(--s2);margin-top:var(--s5)}
+.block>h2{font-size:1.1rem;letter-spacing:0;margin:0 0 var(--s3)}
+.btn{display:inline-block;font:inherit;background:var(--ink);color:var(--paper);font-weight:700;font-size:1.05rem;line-height:1.2;padding:.85rem 1.4rem;border-radius:3px;text-decoration:none;border:2px solid var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#0f1515}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--accent);color:#0f1515}
+.muted{color:var(--muted)}
+.small{font-size:1rem}
+.intro{max-width:44rem}
+.intro p{margin:0 0 var(--s2)}
+.setup{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));max-width:44rem;margin-bottom:var(--s3)}
+.setup label{display:flex;flex-direction:column;gap:.35rem;font-weight:700;font-size:1rem}
+.setup input,.setup select{font:inherit;font-size:1rem;font-weight:400;color:var(--ink);background:var(--paper);border:1px solid var(--muted);border-radius:3px;padding:.55rem .7rem;width:100%}
+fieldset.q{border:0;border-top:1px solid var(--rule);margin:0;padding:var(--s3) 0 var(--s2);min-width:0}
+fieldset.q legend{padding:0;float:left;width:100%;margin-bottom:var(--s2)}
+fieldset.q legend+*{clear:both}
+.q-kicker{display:block;font-size:1rem;color:var(--muted);font-weight:400;letter-spacing:0;margin-bottom:.2rem}
+.q-title{display:block;font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem);font-weight:400;letter-spacing:-.03em;line-height:1.12}
+.q-hint{display:block;font-size:1rem;color:var(--muted);font-weight:400;letter-spacing:0;margin-top:.4rem;max-width:44rem}
+.opts{display:grid;gap:.6rem;max-width:50rem}
+.opt{position:relative;display:flex;gap:.9rem;align-items:flex-start;padding:.8rem 1rem;border:1px solid var(--rule);border-radius:3px;background:var(--paper);cursor:pointer;font-size:1.05rem;line-height:1.45}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin:.35rem 0 0;accent-color:var(--accent);flex:none;width:1.05rem;height:1.05rem}
+.opt:has(input:checked){border-color:var(--accent);background:var(--wash);box-shadow:inset 3px 0 0 var(--accent)}
+.opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt .tag{display:block;font-size:.9rem;color:var(--muted);letter-spacing:.01em}
+.groupnote{margin:var(--s4) 0 0;font-size:1.1rem;font-weight:700;border-top:1px solid var(--ink);padding-top:var(--s2)}
+.submitbar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--ink);padding:var(--s2) 0;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;margin-top:var(--s3);z-index:5}
+.progress{font-size:1rem;color:var(--muted)}
+.bar{height:.4rem;background:var(--wash);border-radius:2px;overflow:hidden;width:min(16rem,60vw);margin-top:.3rem}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+#results[hidden]{display:none}
+.verdict{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:52rem){.verdict{grid-template-columns:14rem minmax(0,1fr);column-gap:var(--s4)}}
+.bigl{font-weight:300;font-size:clamp(4rem,10vw,7rem);line-height:.9;letter-spacing:-.05em;color:var(--accent)}
+.bigl small{display:block;font-size:1rem;font-weight:400;letter-spacing:0;color:var(--muted);margin-bottom:.4rem}
+.verdict h3{margin:0 0 .4rem;font-size:1.6rem;font-weight:400;letter-spacing:-.03em}
+.verdict p{margin:0 0 var(--s2);max-width:40rem}
+.pill{display:inline-block;font-size:1rem;padding:.1rem .75rem .15rem;border:1px solid var(--rule);border-radius:999px}
+.pill.good{border-color:var(--accent);color:var(--accent)}
+.pill.warn{border-color:var(--warn);color:var(--warn)}
+.pill.bad{border-color:var(--bad);color:var(--bad)}
+.rows{list-style:none;margin:0 0 var(--s3);padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;padding:.8rem 0;border-bottom:1px solid var(--rule)}
+@media(min-width:44rem){.rows li{grid-template-columns:15rem minmax(0,1fr) 7rem;align-items:center;gap:var(--s2)}}
+.rows .nm{font-weight:700;font-size:1.05rem}
+.rows .nm span{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.meter b{height:.9rem;background:var(--wash);border:1px solid var(--rule);border-radius:2px}
+.meter b.on{background:var(--accent);border-color:var(--accent)}
+.rows .lv{font-size:1rem;color:var(--muted);text-align:left}
+@media(min-width:44rem){.rows .lv{text-align:right}}
+.gaps{list-style:none;margin:0;padding:0;counter-reset:g}
+.gaps li{counter-increment:g;padding:var(--s2) 0 var(--s2) 3rem;border-bottom:1px solid var(--rule);position:relative}
+.gaps li:before{content:counter(g);position:absolute;left:0;top:.7rem;font-size:2rem;font-weight:300;color:var(--accent);line-height:1;width:2.2rem}
+.gaps h4{font-size:1.15rem;font-weight:700;margin:0 0 .25rem;letter-spacing:-.01em}
+.gaps p{margin:.25rem 0 0;max-width:42rem;font-size:1.05rem}
+.gaps .effort{font-size:.95rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:var(--s3)}
+.defs{display:grid;gap:0;margin:0;max-width:50rem}
+.defs div{padding:.7rem 0;border-bottom:1px solid var(--rule)}
+.defs dt{font-weight:700}
+.defs dd{margin:.1rem 0 0;color:var(--muted);font-size:1.05rem}
+.notice{border-left:3px solid var(--accent);background:var(--wash);padding:var(--s2) var(--s3);font-size:1.05rem;max-width:46rem;margin:var(--s3) 0 0}
+.notice p{margin:0}
+.notice p+p{margin-top:.6rem}
+.srcs{font-size:1rem;color:var(--muted);max-width:46rem}
+.srcs li{margin-bottom:.3rem}
+.noscript{padding:var(--s2);border:1px solid var(--bad)}
+@media print{.site-header,.site-footer,.hero-field:before,.submitbar,#quiz,.actions,.theme-toggle{display:none!important}body{background:#fff;color:#000}}
+
+.calc{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
+@media(min-width:62rem){.calc{grid-template-columns:minmax(0,26rem) minmax(0,1fr);column-gap:var(--s5);align-items:start}.calc .out{position:sticky;top:1rem}}
+.field{margin:0 0 var(--s2)}
+.field>label,.field>.lab{display:block;font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.field .help{display:block;font-size:.9rem;color:var(--muted);font-weight:400;margin-top:.25rem;line-height:1.4}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
+.pair.one{grid-template-columns:minmax(0,1fr)}
+.calc input[type=number],.calc select{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--paper);border:1px solid var(--muted);border-radius:3px;padding:.55rem .7rem;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.calc input[type=number]{text-align:right}
+.calc fieldset{border:0;border-top:1px solid var(--rule);margin:var(--s3) 0 0;padding:var(--s2) 0 0}
+.calc legend{padding:0;font-weight:700;font-size:1.1rem;margin-bottom:var(--s1)}
+details.adv{border-top:1px solid var(--rule);margin-top:var(--s3);padding-top:var(--s2)}
+details.adv summary{cursor:pointer;font-weight:700;font-size:1.1rem}
+details.adv summary:hover{color:var(--accent)}
+.err{color:var(--bad);font-size:.95rem;margin:.3rem 0 0;min-height:1.2em}
+.kpis{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin:0 0 var(--s3)}
+.kpi{border-top:1px solid var(--ink);padding-top:.6rem}
+.kpi .k{font-size:.95rem;color:var(--muted)}
+.kpi .v{font-weight:300;font-size:clamp(1.9rem,1.3rem + 2vw,3rem);line-height:1.05;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.95rem;color:var(--muted)}
+.kpi.main .v{font-size:clamp(2.6rem,1.6rem + 3.4vw,4.6rem)}
+table.res{width:100%;border-collapse:collapse;font-size:1.02rem;margin:0 0 var(--s3)}
+table.res th{text-align:left;font-weight:700;border-bottom:1px solid var(--ink);padding:.45rem .6rem .45rem 0;font-size:.95rem}
+table.res td{padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--rule);vertical-align:top;font-variant-numeric:tabular-nums}
+table.res td:last-child,table.res th:last-child{text-align:right;padding-right:0}
+table.res td.rl{font-weight:700}
+table.sens td,table.sens th{text-align:right;padding:.45rem .5rem;font-size:.95rem}
+table.sens tbody th{border-bottom:1px solid var(--rule,#c9d3d3)}
+table.sens th:first-child,table.sens td:first-child{text-align:left}
+table.sens td.cur{background:var(--wash);font-weight:700}
+.tablewrap{overflow-x:auto}
+.chartbox{border:1px solid var(--rule);padding:var(--s2);margin:0 0 var(--s3);background:var(--paper)}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartbox .cap{font-size:.95rem;color:var(--muted);margin:.4rem 0 0}
+.ax{stroke:var(--rule);stroke-width:1}
+.zero{stroke:var(--ink);stroke-width:1}
+.cline{fill:none;stroke:var(--accent);stroke-width:2.5}
+.cdot{fill:var(--accent)}
+.tx{fill:var(--muted);font-size:14px;font-family:var(--font)}
+.txb{fill:var(--ink);font-size:15px;font-family:var(--font);font-weight:700}
+.warnline{color:var(--warn);font-size:1rem;margin:0 0 var(--s2)}
+.setgrid{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));margin:0 0 var(--s2)}
+.setgrid .field{margin:0}
+.fld label,.fld .lab{display:block;font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.fld .help{display:block;font-size:.9rem;color:var(--muted);margin-top:.25rem;line-height:1.4}
+.fld{margin:0}
+.fld input[type=number],.fld input[type=text],.fld select,.ed input[type=number],.ed input[type=text],.ed select,.paste textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--muted);border-radius:3px;padding:.5rem .6rem;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.fld input[type=number],.ed input[type=number]{text-align:right}
+.step{border-top:1px solid var(--rule);padding-top:var(--s3);margin-top:var(--s4)}
+.step:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.step h3{margin:0 0 .3rem;font-size:1.35rem}
+.step>p{margin:0 0 var(--s2);max-width:46rem;color:var(--muted);font-size:1.05rem}
+.ed{width:100%;border-collapse:collapse;font-size:1rem;min-width:44rem}
+.ed th{text-align:left;font-weight:700;font-size:.9rem;color:var(--muted);padding:.3rem .5rem .4rem 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.ed td{padding:.3rem .5rem .3rem 0;vertical-align:middle}
+.ed td.chk{text-align:center}
+.ed td.chk input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.ed td.x{width:2.4rem;padding-right:0}
+.ed select:disabled{opacity:.4}
+.rowbtn{font:inherit;font-size:1.1rem;line-height:1;color:var(--muted);background:none;border:1px solid var(--rule);border-radius:3px;width:2.2rem;height:2.2rem;cursor:pointer}
+.rowbtn:hover{color:var(--bad);border-color:var(--bad)}
+.btn.sm{font-size:.95rem;padding:.55rem .9rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0 0;align-items:center}
+.paste{margin-top:.8rem}
+.paste summary{cursor:pointer;font-size:1rem;font-weight:700}
+.paste summary:hover{color:var(--accent)}
+.paste textarea{min-height:7rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;margin:.6rem 0;text-align:left}
+.paste .help{font-size:.9rem;color:var(--muted);margin:.4rem 0 0}
+.exbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 var(--s3)}
+.exbar select{width:auto;min-width:16rem}
+.errbox{border:1px solid var(--bad);color:var(--bad);padding:.8rem 1rem;margin:0 0 var(--s3);font-size:1rem;max-width:46rem}
+.errbox ul{margin:.3rem 0 0;padding-left:1.2rem}
+.verd{max-width:46rem;margin:0 0 var(--s3)}
+.verd .pill{margin-right:.6rem}
+.flags{list-style:none;padding:0;margin:0 0 var(--s3);max-width:48rem}
+.flags li{border-left:3px solid var(--warn);background:var(--wash);padding:.6rem 1rem;margin-bottom:.5rem;font-size:1.02rem}
+.flags li.info{border-left-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.95rem;color:var(--muted);margin:0 0 .5rem}
+.legend i{display:inline-block;width:.9rem;height:.9rem;border-radius:2px;vertical-align:-.1rem;margin-right:.4rem}
+table.res td.num,table.res th.num{text-align:right}
+table.res tr.sel td{background:var(--wash);font-weight:700}
+table.res td.l,table.res th.l{text-align:left}
+.eubox{max-width:48rem}
+.stamp{font-size:1rem;color:var(--muted)}
+.hide{display:none!important}
+@media print{.step,.toolbar,.paste{display:none!important}}
+table.res{min-width:32rem}
+table.ed{min-width:46rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/">Aroheina.Online</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/posts/">Posts</a><a href="/topics/">Topics</a><a href="/book/">Methane guide</a><a href="/tools/" aria-current="page">Tools</a><a href="/about/">About</a>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark theme" hidden>Dark</button>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="hero-field"><section class="hero wrap">
+  <h1>Inventory vs site-level reconciliation</h1>
+  <p class="dek">Compare a bottom-up methane inventory with top-down site-level measurements. See the gap, the uncertainty overlap and the Level 5 estimate, framed for OGMP 2.0 Level 4 to Level 5 and Article 12 of the EU methane regulation.</p>
+</section></div>
+
+<section class="wrap" aria-labelledby="in-h">
+  <h2 id="in-h" style="font-size:1.1rem;letter-spacing:0;margin:0 0 var(--s2)">Inputs</h2>
+  <noscript><p class="noscript">This tool needs JavaScript to run.</p></noscript>
+  <p class="intro muted" style="margin:0 0 var(--s3)">Everything runs in your browser. Nothing is sent anywhere and no sign-up is needed. Start from an example, paste your own rows from a spreadsheet, or import a JSON file.</p>
+  <div class="exbar">
+    <label for="ex" class="small" style="font-weight:700">Start from</label>
+    <select id="ex" style="font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--muted);border-radius:3px;padding:.5rem .6rem">
+      <option value="">Choose an example (synthetic data)</option>
+      <option value="agree">Agreement: inventory and site-level consistent</option>
+      <option value="gap">Discrepancy with two explained causes</option>
+      <option value="comp">Two pads with compensating errors</option>
+      <option value="clear">Empty form</option>
+    </select>
+    <label class="btn ghost sm" for="jsonin" style="margin:0">Import JSON</label><input type="file" id="jsonin" accept="application/json,.json" class="hide">
+  </div>
+
+  <form id="f" onsubmit="return false" novalidate>
+  <div class="step">
+    <h3>1. Settings</h3>
+    <p>Choose what is compared and how confident the tests should be.</p>
+    <div class="setgrid">
+      <div class="fld"><label for="asset">Asset or site name</label><input id="asset" type="text" value="" autocomplete="off"></div>
+      <div class="fld"><label for="year">Reporting year</label><input id="year" type="number" step="1" min="2000" max="2100" value="2026"></div>
+      <div class="fld"><label for="mode">Comparison basis</label><select id="mode"><option value="annualized">Annualised (annual totals)</option><option value="instantaneous">Instantaneous (rates during the survey)</option></select>
+        <span class="help">Annualised compares annual inventory with site-level rates extrapolated to a year. Instantaneous compares kg/h at the time of the survey.</span></div>
+      <div class="fld"><label for="units">Units</label><select id="units"><option value="metric">Metric: t CH₄, kg/h</option><option value="us">US customary: short tons CH₄, lb/h</option></select></div>
+      <div class="fld"><label for="conf">Confidence level for the tests</label><select id="conf"><option value="0.9">90 %</option><option value="0.95" selected>95 %</option><option value="0.99">99 %</option></select></div>
+      <div class="fld"><label for="hours">Operating hours per year</label><input id="hours" type="number" min="1" max="8784" step="any" value="8760"><span class="help">Used to extrapolate site-level rates to a year.</span></div>
+      <div class="fld"><label for="temporal">Extrapolation uncertainty (%)</label><input id="temporal" type="number" min="0" step="any" value="20"><span class="help">95 % uncertainty from scaling snapshot measurements to a year. Applies to annual values.</span></div>
+      <div class="fld"><label for="outcome">Reconciliation outcome (for Level 5)</label><select id="outcome">
+        <option value="">Not decided yet</option>
+        <option value="P1">P1: reasonable agreement</option>
+        <option value="P2a">P2a: explained, inventory updated</option>
+        <option value="P2b">P2b: explained, difference added to Level 4</option>
+        <option value="P2c">P2c: explained, site-level replaces inventory</option>
+        <option value="P2d">P2d: explained, Level 4 kept as Level 5</option>
+        <option value="P3">P3: unresolved, stays at Level 4</option></select>
+        <span class="help">Pathway codes follow the OGMP 2.0 reconciliation material. The result below suggests what the numbers support.</span></div>
+      <div class="fld" id="basisbox"><label for="basis">Level 5 basis</label><select id="basis"></select></div>
+    </div>
+    <details class="adv"><summary>Advanced settings</summary>
+      <div class="setgrid" style="margin-top:var(--s2)">
+        <div class="fld"><label for="rho">Correlation of source errors (0 to 1)</label><input id="rho" type="number" min="0" max="1" step="any" value="0"><span class="help">0 treats source uncertainties as independent. 1 treats them as fully correlated, for example when one emission factor drives most sources.</span></div>
+        <div class="fld"><label for="mat">Materiality flag (%)</label><input id="mat" type="number" min="0" step="any" value="30"><span class="help">A screening threshold set by this tool, not by OGMP or the EU. A gap larger than this is flagged even if the intervals overlap.</span></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="step">
+    <h3>2. Inventory: Level 4 sources</h3>
+    <p>One row per source or source group. Uncertainty is the 95 % expanded half-width as a percentage of the value. Give each source a reconciliation unit (for example a pad or facility area) so that compensating errors can be seen. Untick "In scope" for sources the site-level method cannot see, such as intermittent or below-detection sources. They are left out of the comparison and added back for Level 5.</p>
+    <div class="tablewrap"><table class="ed" id="t-src"></table></div>
+    <div class="toolbar"><button class="btn ghost sm" type="button" id="add-src">Add source</button></div>
+    <details class="paste"><summary>Paste from a spreadsheet</summary>
+      <textarea id="p-src" aria-label="Pasted source rows" placeholder="Name&#9;Unit&#9;Annual t CH4&#9;Unc %&#9;Rate kg/h (optional)&#9;In scope (yes/no, optional)"></textarea>
+      <div class="toolbar" style="margin:0"><button class="btn sm" type="button" id="pa-src">Add rows</button><button class="btn ghost sm" type="button" id="pr-src">Replace all rows</button></div>
+      <p class="help">Columns in order: name, unit, annual emissions, uncertainty %, rate during survey (instantaneous mode only), in scope. Tab, semicolon or comma separated. Values use the units chosen above.</p></details>
+  </div>
+
+  <div class="step">
+    <h3>3. Site-level measurements</h3>
+    <p>One row per reading from the same reconciliation unit. Several readings per unit let the tool estimate sampling variability. Use the unit name "Site" for whole-site measurements. A unit with a single reading is flagged.</p>
+    <div class="tablewrap"><table class="ed" id="t-rd"></table></div>
+    <div class="toolbar"><button class="btn ghost sm" type="button" id="add-rd">Add reading</button></div>
+    <details class="paste"><summary>Paste from a spreadsheet</summary>
+      <textarea id="p-rd" aria-label="Pasted reading rows" placeholder="Name&#9;Unit&#9;Rate kg/h&#9;Unc %"></textarea>
+      <div class="toolbar" style="margin:0"><button class="btn sm" type="button" id="pa-rd">Add rows</button><button class="btn ghost sm" type="button" id="pr-rd">Replace all rows</button></div>
+      <p class="help">Columns in order: name, unit, rate, uncertainty %.</p></details>
+  </div>
+
+  <div class="step">
+    <h3>4. Explained adjustments (optional)</h3>
+    <p>Add causes you have found, with their signed effect on the inventory: positive if the inventory was too low. They are shown in the waterfall and used for the "Level 4 plus adjustments" estimate. The rest stays as an unexplained residual.</p>
+    <div class="tablewrap"><table class="ed" id="t-adj"></table></div>
+    <div class="toolbar"><button class="btn ghost sm" type="button" id="add-adj">Add adjustment</button></div>
+  </div>
+  </form>
+  <datalist id="units-dl"></datalist>
+</section>
+
+<section class="wrap block" aria-labelledby="res-h" id="results-sec">
+  <h2 id="res-h">Results</h2>
+  <div id="err" role="alert"></div>
+  <div id="res" aria-live="polite">
+    <div class="kpis">
+      <div class="kpi main"><div class="k">Comparison result</div><div class="v" id="k-status" style="font-size:clamp(1.8rem,1.2rem + 2.2vw,3rem)">-</div><div class="s" id="k-status-s"></div></div>
+      <div class="kpi"><div class="k">Inventory (compared)</div><div class="v" id="k-a">-</div><div class="s" id="k-a-s"></div></div>
+      <div class="kpi"><div class="k">Site-level</div><div class="v" id="k-b">-</div><div class="s" id="k-b-s"></div></div>
+      <div class="kpi"><div class="k">Gap, site-level minus inventory</div><div class="v" id="k-d">-</div><div class="s" id="k-d-s"></div></div>
+    </div>
+    <p class="verd" id="verd"></p>
+    <ul class="flags" id="flags"></ul>
+
+    <h3>Do the uncertainty intervals overlap?</h3>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Inventory</span><span><i style="background:var(--warn)"></i>Site-level</span><span id="leg-conf"></span></div>
+    <div class="chartbox"><svg id="ch1" viewBox="0 0 640 300" role="img" aria-label="Inventory and site-level estimates with uncertainty intervals"></svg><p class="cap" id="ch1-cap"></p></div>
+    <div class="tablewrap"><table class="res" id="t-units"></table></div>
+
+    <h3>Where does the gap come from?</h3>
+    <div class="chartbox"><svg id="ch2" viewBox="0 0 640 320" role="img" aria-label="Waterfall from inventory to site-level result"></svg><p class="cap" id="ch2-cap"></p></div>
+
+    <h3>Level 5 estimate</h3>
+    <p class="muted small" id="l5-intro" style="max-width:46rem"></p>
+    <div class="tablewrap"><table class="res" id="t-l5"></table></div>
+    <p class="muted small" id="l5-note" style="max-width:46rem"></p>
+
+    <h3>EU methane regulation, Article 12(6)</h3>
+    <div class="notice eubox" id="eu"></div>
+
+    <div class="actions">
+      <button class="btn" id="pdf" type="button">Download PDF report</button>
+      <button class="btn ghost" id="json" type="button">Export inputs as JSON</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="meth-h">
+  <h2 id="meth-h">How it works</h2>
+  <div class="intro">
+    <p><b>Same basis.</b> Inventory and site-level numbers are compared on the same spatial and temporal basis. Only sources in scope and in units that have readings are compared. The rest are added back when the Level 5 estimate is built.</p>
+    <p><b>Uncertainty.</b> Each 95 % uncertainty is converted to a standard deviation. Source uncertainties are combined with the correlation you set. Site-level uncertainty combines instrument uncertainty, the spread between readings and, for annual values, the extrapolation uncertainty.</p>
+    <p><b>Tests.</b> Following the OGMP wording, the result is in agreement when the central estimate of one result lies within the uncertainty band of the other. The tool shows both checks. It also flags gaps above a materiality threshold and gives an indicator for "statistically significant" in the EU regulation. The regulation does not define that test numerically, so the indicator is a screening aid.</p>
+    <p><b>Level 5.</b> Four candidate estimates are built (Level 4 kept, site-level based, Level 4 plus difference, Level 4 plus adjustments). The pathway you choose selects one. Unresolved discrepancies stay at Level 4.</p>
+    <p id="gh-line">The method specification and the shared test cases are published as open source. The numbers on this page are checked against them.</p>
+    <div class="notice"><p><b>Not verification.</b> Statistical consistency does not prove that an inventory is right, and this tool is not verification, assurance or legal advice. Reconciliation is an investigation by people who know the site. The tool supports the numeric comparison and the documentation. Approved OGMP guidance and the regulation take precedence over this page.</p></div>
+    <p class="muted small" style="margin-top:var(--s2)">Related tools: <a href="/tools/ogmp-self-assessment/">OGMP 2.0 self-assessment</a>, <a href="/tools/eu-methane-regulation-readiness/">EU methane regulation readiness check</a> and the <a href="/tools/leak-repair-payback/">leak repair payback calculator</a>.</p>
+  </div>
+  <h3>Sources</h3>
+  <ul class="srcs">
+    <li><a href="https://www.ogmpartnership.org/sites/default/files/resources/2026-10/Understanding%20Reconciliation%20and%20Level%205%20Reporting_Final.pdf">OGMP 2.0, Understanding Reconciliation and Level 5 Reporting</a> (training material): pathways, outcomes and Level 5 formulas.</li>
+    <li><a href="https://www.ogmpartnership.org/sites/default/files/2025-04/OGMP-2.0-UR-Guidance-document-SG-approved%20(1).pdf">OGMP 2.0 uncertainty and reconciliation guidance</a> and the <a href="https://www.ogmpartnership.org/sites/default/files/resources/2026-11/Oil%20and%20Gas%20Methane%20Partnership%202.0%20OGMP%202.0%20Level%205%20Verification%20Guidance.pdf">Level 5 verification guidance</a>.</li>
+    <li><a href="https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=OJ:L_202401787">Regulation (EU) 2024/1787</a>, Article 12: comparison of source-level and site-level reports and reconciliation. Reporting dates were amended in late 2026, so check current dates in the <a href="/tools/eu-methane-regulation-readiness/">readiness check</a>.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Emissions, Energy &amp; Industrial Performance.</p>
+  <p>© 2026 Jouko Aroheinä. Aroheina.Online explores the challenges and opportunities of emissions management, sustainability and operational performance in the energy sector.</p>
+  <p><a href="/privacy/">Privacy</a> · <a href="/rss.xml">RSS feed</a> · <a href="/sitemap.xml">Sitemap</a></p>
+</div></footer>
+<script>
+(function(){
+'use strict';
+/* ===== Core: implements METHOD.md spec 0.1 (ported independently from the Python reference) ===== */
+var SPEC='0.1';
+var Z95=1.959963984540054, ZT={'0.9':1.6448536269514722,'0.95':1.959963984540054,'0.99':2.5758293035489004};
+function nz(v,d){return (v===undefined||v===null)?d:v;}
+function sgm(v,u){return Math.abs(v)*nz(u,0)/100/Z95;}
+function aggregate(vals,sigs,rho){
+  var t=0,s2=0,ss=0,i;
+  for(i=0;i<vals.length;i++){t+=vals[i];s2+=sigs[i]*sigs[i];ss+=sigs[i];}
+  return [t,Math.sqrt(Math.max((1-rho)*s2+rho*ss*ss,0))];
+}
+function evaluate(A,sA,B,sB,z,matPct){
+  var d=B-A,qA=sA>0,qB=sB>0,sd=Math.sqrt(sA*sA+sB*sB);
+  var bA=Math.abs(d)<=z*sA, bB=Math.abs(d)<=z*sB, ag;
+  if(qA&&qB) ag=(bA&&bB)?'pass':((bA||bB)?'partial':'fail');
+  else if(qB) ag=bB?'pass':'fail';
+  else if(qA) ag=bA?'pass':'fail';
+  else ag='not_assessable';
+  var rel=A>0?d/A:null;
+  var material=rel!==null?Math.abs(rel)>matPct/100:d!==0;
+  var zs=sd>0?d/sd:null;
+  var eu=sd>0?Math.abs(zs)>z:d!==0;
+  var st;
+  if(ag==='not_assessable') st='not_assessable';
+  else if(ag==='pass') st=material?'agreement_review':'agreement';
+  else if(ag==='partial') st='borderline';
+  else st='discrepancy';
+  return {A:A,sigma_A:sA,B:B,sigma_B:sB,d:d,sigma_d:sd,z_stat:zs,
+    band_A_contains_B:qA?bA:null,band_B_contains_A:qB?bB:null,quantified_A:qA,quantified_B:qB,
+    agreement:ag,rel_diff:rel,material:material,eu_significant:eu,status:st};
+}
+function reconcile(inp){
+  var s=inp.settings||{};
+  var mode=nz(s.mode,'annualized'), conf=nz(s.confidence,0.95), z=ZT[String(conf)];
+  var rho=nz(s.correlation,0), H=nz(s.operating_hours,8760), tp=nz(s.temporal_unc_pct,0), mat=nz(s.materiality_pct,30);
+  var outcome=nz(s.outcome,null), basis=nz(s.l5_basis,null), inst=mode==='instantaneous';
+  var sources=inp.sources||[], readings=inp.readings||[], adjs=inp.adjustments||[];
+  var uwr=[],allU=[],i,k;
+  readings.forEach(function(r){var u=nz(r.unit,'Site'); if(uwr.indexOf(u)<0) uwr.push(u);});
+  allU=uwr.slice();
+  sources.forEach(function(x){var u=nz(x.unit,'Site'); if(allU.indexOf(u)<0) allU.push(u);});
+  function cv(x){return inst?x.rate_kgh:x.annual_t;}
+  function isCmp(x){return nz(x.in_scope,true)&&uwr.indexOf(nz(x.unit,'Site'))>=0;}
+  var us={},flags=[];
+  uwr.forEach(function(u){
+    var rs=readings.filter(function(r){return nz(r.unit,'Site')===u;}), n=rs.length, m=0;
+    rs.forEach(function(r){m+=r.rate_kgh;}); m/=n;
+    var si=0; rs.forEach(function(r){var q=sgm(r.rate_kgh,r.unc_pct); si+=q*q;}); si/=n*n;
+    var ssamp=0;
+    if(n>=2){var v=0; rs.forEach(function(r){v+=(r.rate_kgh-m)*(r.rate_kgh-m);}); v/=(n-1); ssamp=v/n;}
+    else flags.push({code:'single_reading',unit:u});
+    var sr=Math.sqrt(si+ssamp), B=m*H/1000;
+    var sa=Math.sqrt(Math.pow(H/1000,2)*sr*sr+Math.pow(tp/100*B/Z95,2));
+    us[u]={n:n,mean_rate:m,sigma_rate:sr,B_ann:B,sigma_ann:sa};
+  });
+  function aggA(a){return aggregate(a.map(function(x){return x.annual_t;}),a.map(function(x){return sgm(x.annual_t,x.unc_pct);}),rho);}
+  function aggC(a){return aggregate(a.map(cv),a.map(function(x){return sgm(cv(x),x.unc_pct);}),rho);}
+  var cmp=sources.filter(isCmp), omit=sources.filter(function(x){return !isCmp(x);});
+  var l4=aggA(sources), o=aggA(omit), a=aggA(cmp);
+  var L4=l4[0],sL4=l4[1],O=o[0],sO=o[1],Aa=a[0],sAa=a[1];
+  var Ba=0,sBv=0; uwr.forEach(function(u){Ba+=us[u].B_ann; sBv+=us[u].sigma_ann*us[u].sigma_ann;}); var sBa=Math.sqrt(sBv);
+  var ac=aggC(cmp), Ac=ac[0], sAc=ac[1], Bc, sBc;
+  if(inst){Bc=0;var q=0; uwr.forEach(function(u){Bc+=us[u].mean_rate; q+=us[u].sigma_rate*us[u].sigma_rate;}); sBc=Math.sqrt(q);}
+  else{Bc=Ba;sBc=sBa;}
+  var site;
+  if(uwr.length) site=evaluate(Ac,sAc,Bc,sBc,z,mat);
+  else site={A:0,sigma_A:0,B:0,sigma_B:0,d:0,sigma_d:0,z_stat:null,band_A_contains_B:null,band_B_contains_A:null,
+    quantified_A:false,quantified_B:false,agreement:'not_assessable',rel_diff:null,material:false,eu_significant:false,status:'not_assessable'};
+  var units=[];
+  allU.forEach(function(u){
+    var cs=cmp.filter(function(x){return nz(x.unit,'Site')===u;});
+    if(us[u]){
+      var au=aggC(cs), Bu, sBu;
+      if(inst){Bu=us[u].mean_rate;sBu=us[u].sigma_rate;}else{Bu=us[u].B_ann;sBu=us[u].sigma_ann;}
+      var ev=evaluate(au[0],au[1],Bu,sBu,z,mat); ev.unit=u; ev.n_readings=us[u].n; units.push(ev);
+    }else{flags.push({code:'unit_no_site_data',unit:u}); units.push({unit:u,status:'no_site_data'});}
+  });
+  uwr.forEach(function(u){ if(!sources.some(function(x){return nz(x.unit,'Site')===u;})) flags.push({code:'unit_no_inventory',unit:u}); });
+  if(site.status==='not_assessable'&&uwr.length) flags.push({code:'uncertainty_not_quantified'});
+  if(!uwr.length) flags.push({code:'no_site_readings'});
+  var ust=units.filter(function(x){return x.status!=='no_site_data';}).map(function(x){return x.status;});
+  if((site.status==='agreement'||site.status==='agreement_review')&&ust.indexOf('discrepancy')>=0) flags.push({code:'compensating_errors_possible'});
+  var adjC=0,adjA=0,adjS2=0,complete=true;
+  adjs.forEach(function(x){
+    adjC+=x.value; var ann=(x.annual_t===undefined||x.annual_t===null)?(inst?null:x.value):x.annual_t;
+    if(ann===null) complete=false; else {adjA+=ann; var q=sgm(ann,x.unc_pct); adjS2+=q*q;}
+  });
+  var resid=site.d-adjC;
+  var wf=[{key:'inventory',value:site.A}];
+  adjs.forEach(function(x){wf.push({key:'adjustment',cause:nz(x.cause,null),value:x.value});});
+  wf.push({key:'unexplained',value:resid}); wf.push({key:'site_level',value:site.B});
+  var c={};
+  c.L4_as_L5={value:L4,sigma:sL4};
+  c.site_based={value:Ba+O,sigma:Math.sqrt(sBa*sBa+sO*sO)};
+  c.L4_plus_diff={value:L4+(Ba-Aa),sigma:Math.sqrt(sL4*sL4+sAa*sAa+sBa*sBa)};
+  if(complete) c.L4_plus_adj={value:L4+adjA,sigma:Math.sqrt(sL4*sL4+adjS2)};
+  Object.keys(c).forEach(function(key){var e=c[key]; e.U95_pct=e.value>0?Z95*e.sigma/e.value*100:null;});
+  var key=null;
+  if(outcome==='P1') key=basis==='site'?'site_based':'L4_as_L5';
+  else if(outcome==='P2a') key='L4_plus_adj';
+  else if(outcome==='P2b') key=basis==='difference'?'L4_plus_diff':'L4_plus_adj';
+  else if(outcome==='P2c') key='site_based';
+  else if(outcome==='P2d') key='L4_as_L5';
+  var sel=null; if(key&&c[key]) sel={key:key,value:c[key].value,sigma:c[key].sigma,U95_pct:c[key].U95_pct};
+  return {spec_version:SPEC,mode:mode,z:z,site:site,units:units,flags:flags,
+    annual:{L4:L4,sigma_L4:sL4,omitted:O,sigma_omitted:sO,compared_inventory:Aa,sigma_compared_inventory:sAa,site_level:Ba,sigma_site_level:sBa},
+    adjustments:{explained:adjC,residual:resid,explained_annual:complete?adjA:null},
+    waterfall:wf,level5:{candidates:c,selected:sel,outcome:outcome}};
+}
+window.OGMP={reconcile:reconcile};
+/* ===== UI ===== */
+var $=function(id){return document.getElementById(id);};
+var GH_URL=''; /* set to the repository URL, for example https://github.com/yourname/ogmp-reconcile */
+var fmt=function(n,d){return new Intl.NumberFormat('en-GB',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:0}).format(n);};
+function f(n){ if(n===null||!isFinite(n)) return '-'; var a=Math.abs(n); return fmt(n,a>=100?0:a>=10?1:a>=1?2:3); }
+function pc(r){ var p=Math.round(r*1000)/10; if(p===0) p=0; return sf(p); }
+function sf(n){ return (n>0?'+':'')+f(n); }
+var T_PER_ST=0.90718474, KG_PER_LB=0.45359237;
+var CAUSES={missing_source:'Missing source',operational_event:'Operational event',maintenance_event:'Maintenance event',method_error:'Method or factor error',measurement_issue:'Measurement issue',upwind:'Upwind or external source',sampling_extrapolation:'Sampling or extrapolation',other:'Other'};
+var REASONS={below_detection:'Below detection',intermittent:'Intermittent',outside_measurement:'Outside measurement',other:'Other'};
+var EX={"agree": {"settings": {"mode": "annualized", "correlation": 0, "operating_hours": 8760, "temporal_unc_pct": 20, "outcome": "P1"}, "sources": [{"id": "s1", "unit": "Site", "annual_t": 60, "unc_pct": 40}, {"id": "s2", "unit": "Site", "annual_t": 40, "unc_pct": 30}], "readings": [{"id": "r1", "unit": "Site", "rate_kgh": 11.0, "unc_pct": 25}, {"id": "r2", "unit": "Site", "rate_kgh": 12.0, "unc_pct": 25}, {"id": "r3", "unit": "Site", "rate_kgh": 10.0, "unc_pct": 25}], "schema": "ogmp-reconcile/0.1", "asset": {"name": "Synthetic facility A (synthetic data)", "reporting_year": 2026}}, "gap": {"settings": {"mode": "annualized", "operating_hours": 8760, "temporal_unc_pct": 15, "outcome": "P2a"}, "sources": [{"id": "tank", "unit": "Site", "annual_t": 50, "unc_pct": 30}, {"id": "fug", "unit": "Site", "annual_t": 20, "unc_pct": 50}, {"id": "vent", "unit": "Site", "annual_t": 10, "unc_pct": 40}], "readings": [{"id": "r1", "unit": "Site", "rate_kgh": 18.0, "unc_pct": 20}, {"id": "r2", "unit": "Site", "rate_kgh": 20.0, "unc_pct": 20}], "adjustments": [{"cause": "missing_source", "label": "Unlisted compressor vent", "value": 45, "annual_t": 45, "unc_pct": 35}, {"cause": "method_error", "label": "Tank flash factor corrected", "value": 20, "annual_t": 20, "unc_pct": 40}], "schema": "ogmp-reconcile/0.1", "asset": {"name": "Synthetic facility B (synthetic data)", "reporting_year": 2026}}, "comp": {"settings": {"mode": "annualized", "operating_hours": 8760, "temporal_unc_pct": 0, "outcome": "P1"}, "sources": [{"id": "a", "unit": "Pad A", "annual_t": 40, "unc_pct": 10}, {"id": "b", "unit": "Pad B", "annual_t": 40, "unc_pct": 10}], "readings": [{"id": "ra1", "unit": "Pad A", "rate_kgh": 2.28, "unc_pct": 5}, {"id": "ra2", "unit": "Pad A", "rate_kgh": 2.28, "unc_pct": 5}, {"id": "rb1", "unit": "Pad B", "rate_kgh": 6.85, "unc_pct": 5}, {"id": "rb2", "unit": "Pad B", "rate_kgh": 6.85, "unc_pct": 5}], "schema": "ogmp-reconcile/0.1", "asset": {"name": "Synthetic facility C (synthetic data)", "reporting_year": 2026}}};
+var S={asset:'',year:'2026',mode:'annualized',units:'metric',conf:'0.95',hours:'8760',temporal:'20',rho:'0',mat:'30',outcome:'',basis:'',sources:[],readings:[],adj:[]};
+var SIMPLE=['asset','year','mode','units','conf','hours','temporal','rho','mat','outcome','basis'];
+var last=null, timer=null;
+
+function U(){ var us=S.units==='us'; return {us:us,mass:us?'short tons':'t',rate:us?'lb/h':'kg/h',mf:us?1/T_PER_ST:1,rf:us?1/KG_PER_LB:1,mtoT:us?T_PER_ST:1,rtoK:us?KG_PER_LB:1}; }
+function rn(x,k){ return k===1?x:+(x*k).toPrecision(10); }
+function pn(s){ if(s===''||s===null||s===undefined) return NaN; var v=parseFloat(s); return isFinite(v)?v:NaN; }
+function blank(s){return s===''||s===null||s===undefined;}
+
+/* ---- build spec input from the form state (always metric) ---- */
+function buildInput(){
+  var u=U(), errs=[], inst=S.mode==='instantaneous';
+  var h=pn(S.hours), tp=blank(S.temporal)?0:pn(S.temporal), rho=blank(S.rho)?0:pn(S.rho), mat=blank(S.mat)?30:pn(S.mat);
+  if(!(h>0&&h<=8784)) errs.push('Operating hours must be between 1 and 8,784.');
+  if(!(tp>=0)) errs.push('Extrapolation uncertainty must be zero or more.');
+  if(!(rho>=0&&rho<=1)) errs.push('Correlation must be between 0 and 1.');
+  if(!(mat>=0)) errs.push('Materiality must be zero or more.');
+  var sources=[],readings=[],adjs=[];
+  S.sources.forEach(function(r,i){
+    var any=!blank(r.annual)||!blank(r.rate)||!blank(r.unc)||(r.id||'').trim()!=='';
+    if(!any) return;
+    var a=pn(r.annual), unc=blank(r.unc)?0:pn(r.unc), rate=pn(r.rate), n='Source row '+(i+1)+': ';
+    if(!(a>=0)){errs.push(n+'enter annual emissions (zero or more).');return;}
+    if(!(unc>=0)){errs.push(n+'uncertainty must be zero or more.');return;}
+    var o={id:r.id||('S'+(i+1)),unit:(r.unit||'').trim()||'Site',annual_t:rn(a,u.mtoT),unc_pct:unc,in_scope:!!r.inscope};
+    if(!r.inscope) o.scope_reason=r.reason||'other';
+    if(inst){ if(rate>=0) o.rate_kgh=rn(rate,u.rtoK); else if(r.inscope){errs.push(n+'enter the rate during the survey (instantaneous basis).');return;} }
+    sources.push(o);
+  });
+  S.readings.forEach(function(r,i){
+    var any=!blank(r.rate)||!blank(r.unc)||(r.id||'').trim()!=='';
+    if(!any) return;
+    var v=pn(r.rate), unc=blank(r.unc)?0:pn(r.unc), n='Reading row '+(i+1)+': ';
+    if(!(v>=0)){errs.push(n+'enter a rate (zero or more).');return;}
+    if(!(unc>=0)){errs.push(n+'uncertainty must be zero or more.');return;}
+    readings.push({id:r.id||('R'+(i+1)),unit:(r.unit||'').trim()||'Site',rate_kgh:rn(v,u.rtoK),unc_pct:unc});
+  });
+  S.adj.forEach(function(r,i){
+    if(blank(r.value)&&blank(r.annual)) return;
+    var v=pn(r.value), unc=blank(r.unc)?0:pn(r.unc), n='Adjustment row '+(i+1)+': ';
+    if(!isFinite(v)){errs.push(n+'enter the effect on the inventory.');return;}
+    if(!(unc>=0)){errs.push(n+'uncertainty must be zero or more.');return;}
+    var o={cause:r.cause||'other',label:r.label||'',value:rn(v,inst?u.rtoK:u.mtoT),unc_pct:unc};
+    if(inst){ if(!blank(r.annual)&&isFinite(pn(r.annual))) o.annual_t=rn(pn(r.annual),u.mtoT); }
+    else o.annual_t=o.value;
+    adjs.push(o);
+  });
+  var inp={schema:'ogmp-reconcile/'+SPEC,asset:{name:S.asset,reporting_year:parseInt(S.year,10)||null},
+    settings:{mode:S.mode,confidence:parseFloat(S.conf),correlation:rho,operating_hours:h,temporal_unc_pct:tp,materiality_pct:mat,outcome:S.outcome||null,l5_basis:S.basis||null},
+    sources:sources,readings:readings,adjustments:adjs};
+  return {inp:inp,errs:errs};
+}
+
+/* ---- state helpers ---- */
+function newSrc(){return {id:'',unit:'Site',annual:'',rate:'',unc:'',inscope:true,reason:''};}
+function newRd(){return {id:'',unit:'Site',rate:'',unc:''};}
+function newAdj(){return {cause:'missing_source',label:'',value:'',annual:'',unc:''};}
+function cv(s,k){ if(blank(s)||!isFinite(parseFloat(s))) return s; return String(+(parseFloat(s)*k).toPrecision(8)); }
+function loadSpec(inp){
+  var s=inp.settings||{}, a=inp.asset||{};
+  S.asset=a.name||''; S.year=a.reporting_year?String(a.reporting_year):'';
+  S.mode=nz(s.mode,'annualized'); S.units='metric'; S.conf=String(nz(s.confidence,0.95));
+  S.hours=String(nz(s.operating_hours,8760)); S.temporal=String(nz(s.temporal_unc_pct,0)); S.rho=String(nz(s.correlation,0)); S.mat=String(nz(s.materiality_pct,30));
+  S.outcome=s.outcome||''; S.basis=s.l5_basis||'';
+  S.sources=(inp.sources||[]).map(function(x){return {id:x.id||'',unit:nz(x.unit,'Site'),annual:String(x.annual_t),rate:blank(x.rate_kgh)?'':String(x.rate_kgh),unc:String(nz(x.unc_pct,0)),inscope:nz(x.in_scope,true)!==false,reason:x.scope_reason||''};});
+  S.readings=(inp.readings||[]).map(function(x){return {id:x.id||'',unit:nz(x.unit,'Site'),rate:String(x.rate_kgh),unc:String(nz(x.unc_pct,0))};});
+  S.adj=(inp.adjustments||[]).map(function(x){return {cause:x.cause||'other',label:x.label||'',value:String(x.value),annual:blank(x.annual_t)?'':String(x.annual_t),unc:String(nz(x.unc_pct,0))};});
+  syncForm();
+}
+function changeUnits(to){
+  var from=S.units; if(from===to) return;
+  var toUs=to==='us', km=toUs?1/T_PER_ST:T_PER_ST, kr=toUs?1/KG_PER_LB:KG_PER_LB, inst=S.mode==='instantaneous';
+  S.sources.forEach(function(r){r.annual=cv(r.annual,km);r.rate=cv(r.rate,kr);});
+  S.readings.forEach(function(r){r.rate=cv(r.rate,kr);});
+  S.adj.forEach(function(r){r.value=cv(r.value,inst?kr:km);r.annual=cv(r.annual,km);});
+  S.units=to;
+}
+
+/* ---- form rendering ---- */
+function el(tag,attrs,kids){var e=document.createElement(tag); for(var k in (attrs||{})){ if(k==='text') e.textContent=attrs[k]; else e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){e.appendChild(c);}); return e;}
+function inpEl(obj,key,type,attrs){
+  var e=el('input',Object.assign({type:type,value:obj[key]},attrs||{}));
+  if(type==='number'){e.setAttribute('step','any');e.setAttribute('inputmode','decimal');}
+  e.addEventListener('input',function(){obj[key]=e.value; if(key==='unit') updateUnitList(); schedule();});
+  return e;
+}
+function selEl(obj,key,opts,attrs){
+  var e=el('select',attrs||{});
+  opts.forEach(function(o){var op=el('option',{value:o[0],text:o[1]}); if(String(obj[key])===o[0]) op.selected=true; e.appendChild(op);});
+  e.addEventListener('change',function(){obj[key]=e.value; schedule();});
+  return e;
+}
+function th(t,cls){return el('th',{text:t,scope:'col'});}
+function td(child,cls){var c=el('td',cls?{class:cls}:{}); if(child) c.appendChild(child); return c;}
+function xbtn(list,i,rebuild){var b=el('button',{type:'button','class':'rowbtn','aria-label':'Remove row',text:'×'}); b.addEventListener('click',function(){list.splice(i,1); rebuild(); schedule();}); return b;}
+function buildSrc(){
+  var u=U(), inst=S.mode==='instantaneous', t=$('t-src'); t.innerHTML='';
+  var hr=el('tr'); ['Name','Unit','Annual emissions ('+u.mass+' CH₄/yr)'].forEach(function(x){hr.appendChild(th(x));});
+  if(inst) hr.appendChild(th('Rate in survey ('+u.rate+')'));
+  ['Uncertainty (± %)','In scope','If not in scope',''].forEach(function(x){hr.appendChild(th(x));});
+  t.appendChild(el('thead',{},[hr]));
+  var tb=el('tbody'); S.sources.forEach(function(r,i){
+    var tr=el('tr');
+    tr.appendChild(td(inpEl(r,'id','text',{'aria-label':'Source name',placeholder:'e.g. Tank vents'})));
+    tr.appendChild(td(inpEl(r,'unit','text',{'aria-label':'Reconciliation unit',list:'units-dl'})));
+    tr.appendChild(td(inpEl(r,'annual','number',{'aria-label':'Annual emissions',min:'0'})));
+    if(inst) tr.appendChild(td(inpEl(r,'rate','number',{'aria-label':'Rate during survey',min:'0'})));
+    tr.appendChild(td(inpEl(r,'unc','number',{'aria-label':'Uncertainty percent',min:'0',placeholder:'0'})));
+    var cb=el('input',{type:'checkbox','aria-label':'In scope of the site-level measurement'}); cb.checked=r.inscope;
+    var rs=selEl(r,'reason',[['','-']].concat(Object.keys(REASONS).map(function(k){return [k,REASONS[k]];})),{'aria-label':'Reason not in scope'}); rs.disabled=r.inscope;
+    cb.addEventListener('change',function(){r.inscope=cb.checked; rs.disabled=cb.checked; if(!cb.checked&&!r.reason){r.reason='below_detection'; rs.value='below_detection';} schedule();});
+    tr.appendChild(td(cb,'chk')); tr.appendChild(td(rs)); tr.appendChild(td(xbtn(S.sources,i,buildSrc),'x')); tb.appendChild(tr);
+  }); t.appendChild(tb);
+}
+function buildRd(){
+  var u=U(), t=$('t-rd'); t.innerHTML='';
+  var hr=el('tr'); ['Name','Unit','Rate ('+u.rate+' CH₄)','Uncertainty (± %)',''].forEach(function(x){hr.appendChild(th(x));});
+  t.appendChild(el('thead',{},[hr]));
+  var tb=el('tbody'); S.readings.forEach(function(r,i){
+    var tr=el('tr');
+    tr.appendChild(td(inpEl(r,'id','text',{'aria-label':'Reading name',placeholder:'e.g. Survey 1'})));
+    tr.appendChild(td(inpEl(r,'unit','text',{'aria-label':'Reconciliation unit',list:'units-dl'})));
+    tr.appendChild(td(inpEl(r,'rate','number',{'aria-label':'Measured rate',min:'0'})));
+    tr.appendChild(td(inpEl(r,'unc','number',{'aria-label':'Uncertainty percent',min:'0',placeholder:'0'})));
+    tr.appendChild(td(xbtn(S.readings,i,buildRd),'x')); tb.appendChild(tr);
+  }); t.appendChild(tb);
+}
+function buildAdj(){
+  var u=U(), inst=S.mode==='instantaneous', t=$('t-adj'); t.innerHTML='';
+  var hr=el('tr'); ['Cause','Description','Effect on inventory ('+(inst?u.rate:u.mass+'/yr')+', signed)'].forEach(function(x){hr.appendChild(th(x));});
+  if(inst) hr.appendChild(th('Annual effect ('+u.mass+'/yr)'));
+  ['Uncertainty (± %)',''].forEach(function(x){hr.appendChild(th(x));});
+  t.appendChild(el('thead',{},[hr]));
+  var tb=el('tbody'); if(!S.adj.length){var e=el('tr'); var c=el('td',{colspan:inst?6:5,'class':'muted small',text:'None entered. The whole gap will show as unexplained.'}); e.appendChild(c); tb.appendChild(e);}
+  S.adj.forEach(function(r,i){
+    var tr=el('tr');
+    tr.appendChild(td(selEl(r,'cause',Object.keys(CAUSES).map(function(k){return [k,CAUSES[k]];}),{'aria-label':'Cause'})));
+    tr.appendChild(td(inpEl(r,'label','text',{'aria-label':'Description',placeholder:'e.g. Unlisted compressor vent'})));
+    tr.appendChild(td(inpEl(r,'value','number',{'aria-label':'Effect on inventory'})));
+    if(inst) tr.appendChild(td(inpEl(r,'annual','number',{'aria-label':'Annual effect'})));
+    tr.appendChild(td(inpEl(r,'unc','number',{'aria-label':'Uncertainty percent',min:'0',placeholder:'0'})));
+    tr.appendChild(td(xbtn(S.adj,i,buildAdj),'x')); tb.appendChild(tr);
+  }); t.appendChild(tb);
+}
+function updateUnitList(){
+  var seen=[], dl=$('units-dl'); dl.innerHTML='';
+  S.sources.concat(S.readings).forEach(function(r){var u=(r.unit||'').trim(); if(u&&seen.indexOf(u)<0){seen.push(u); dl.appendChild(el('option',{value:u}));}});
+}
+function updateBasis(){
+  var b=$('basis'), box=$('basisbox'), o=S.outcome, opts=null;
+  if(o==='P1') opts=[['','Keep the Level 4 total'],['site','Site-level annualised plus omitted sources']];
+  else if(o==='P2b') opts=[['adjustments','Level 4 plus explained adjustments'],['difference','Level 4 plus annualised difference']];
+  b.innerHTML='';
+  if(!opts){box.classList.add('hide'); S.basis=''; return;}
+  box.classList.remove('hide');
+  if(!opts.some(function(x){return x[0]===S.basis;})) S.basis=opts[0][0];
+  opts.forEach(function(x){var op=el('option',{value:x[0],text:x[1]}); if(x[0]===S.basis) op.selected=true; b.appendChild(op);});
+}
+function syncForm(){
+  SIMPLE.forEach(function(k){ if(k!=='basis') $(k).value=S[k]; });
+  updateBasis(); buildSrc(); buildRd(); buildAdj(); updateUnitList(); schedule();
+}
+SIMPLE.forEach(function(k){
+  var e=$(k), ev=(e.tagName==='SELECT')?'change':'input';
+  e.addEventListener(ev,function(){
+    if(k==='units'){ changeUnits(e.value); buildSrc(); buildRd(); buildAdj(); }
+    else { S[k]=e.value; if(k==='mode'){buildSrc();buildAdj();} if(k==='outcome') updateBasis(); }
+    schedule();
+  });
+});
+$('add-src').addEventListener('click',function(){S.sources.push(newSrc());buildSrc();});
+$('add-rd').addEventListener('click',function(){S.readings.push(newRd());buildRd();});
+$('add-adj').addEventListener('click',function(){S.adj.push(newAdj());buildAdj();});
+$('ex').addEventListener('change',function(){
+  var v=$('ex').value; $('ex').value='';
+  if(v==='clear'){ loadSpec({settings:{},sources:[],readings:[],adjustments:[]}); S.sources=[newSrc()]; S.readings=[newRd()]; syncForm(); }
+  else if(EX[v]) loadSpec(EX[v]);
+});
+$('jsonin').addEventListener('change',function(ev){
+  var file=ev.target.files[0]; if(!file) return; var rd=new FileReader();
+  rd.onload=function(){ try{ var j=JSON.parse(rd.result); if(!j.sources||!j.readings) throw new Error('missing sources or readings'); loadSpec(j); }catch(e){ showErrs(['Could not read that file: '+e.message]); } };
+  rd.readAsText(file); ev.target.value='';
+});
+
+/* ---- paste import ---- */
+function parseRows(txt){
+  var lines=txt.replace(/\r/g,'').split('\n').filter(function(l){return l.trim()!=='';});
+  return lines.map(function(l){ var d=l.indexOf('\t')>=0?'\t':(l.indexOf(';')>=0?';':','); var cells=l.split(d).map(function(c){c=c.trim(); if(d!==','&&/^-?[\d\s]*,\d+$/.test(c)) c=c.replace(/\s/g,'').replace(',','.'); return c;}); return cells; });
+}
+function isNum(s){return s!==''&&isFinite(parseFloat(s))&&/^[-+]?[\d.]/.test(s);}
+function pasteSrc(replace){
+  var rows=parseRows($('p-src').value), inst=S.mode==='instantaneous';
+  if(rows.length&&!isNum(rows[0][2]||'')) rows.shift();
+  var out=rows.map(function(c){var inscope=!/^(no|n|false|0)$/i.test(c[5]||'yes'); return {id:c[0]||'',unit:c[1]||'Site',annual:c[2]||'',unc:c[3]||'',rate:c[4]||'',inscope:inscope,reason:inscope?'':'other'};});
+  S.sources=replace?out:S.sources.filter(function(r){return r.annual!==''||r.id!=='';}).concat(out); $('p-src').value=''; buildSrc(); updateUnitList(); schedule();
+}
+function pasteRd(replace){
+  var rows=parseRows($('p-rd').value);
+  if(rows.length&&!isNum(rows[0][2]||'')) rows.shift();
+  var out=rows.map(function(c){return {id:c[0]||'',unit:c[1]||'Site',rate:c[2]||'',unc:c[3]||''};});
+  S.readings=replace?out:S.readings.filter(function(r){return r.rate!==''||r.id!=='';}).concat(out); $('p-rd').value=''; buildRd(); updateUnitList(); schedule();
+}
+$('pa-src').addEventListener('click',function(){pasteSrc(false);}); $('pr-src').addEventListener('click',function(){pasteSrc(true);});
+$('pa-rd').addEventListener('click',function(){pasteRd(false);}); $('pr-rd').addEventListener('click',function(){pasteRd(true);});
+
+/* ---- results ---- */
+function schedule(){ clearTimeout(timer); timer=setTimeout(compute,80); }
+function showErrs(list,hint){
+  var box=$('err'); box.innerHTML='';
+  if(list.length){ var d=el('div',{'class':'errbox'}); d.appendChild(el('b',{text:'Check the inputs'})); var ul=el('ul'); list.forEach(function(x){ul.appendChild(el('li',{text:x}));}); d.appendChild(ul); box.appendChild(d); }
+  else if(hint){ box.appendChild(el('p',{'class':'muted',text:hint})); }
+  $('res').classList.add('hide'); last=null;
+}
+function compute(){
+  var b=buildInput();
+  if(b.errs.length){ showErrs(b.errs); return; }
+  if(!b.inp.sources.length||!b.inp.readings.length){ showErrs([],'Add at least one inventory source and one site-level reading, or choose an example, to see results.'); return; }
+  $('err').innerHTML=''; $('res').classList.remove('hide');
+  var r=reconcile(b.inp); last={inp:b.inp,r:r,u:U(),conf:parseFloat(S.conf)}; render(last);
+}
+var STATUS={
+  agreement:{l:'Agreement',c:'good',t:'The inventory and the site-level result are consistent within their uncertainty bands. The numbers support Pathway 1 (reasonable agreement). Keep the comparison and its inputs as documentation.'},
+  agreement_review:{l:'Overlap, large gap',c:'warn',t:'The uncertainty bands overlap, but the central estimates differ by more than the materiality flag. The OGMP material says a large uncertainty combined with a substantial difference should still be investigated before settling on Pathway 1.'},
+  borderline:{l:'Borderline',c:'warn',t:'One central estimate lies inside the other result\'s band, but not the reverse. Check whether the narrower uncertainty is realistic before treating this as agreement.'},
+  discrepancy:{l:'Discrepancy',c:'bad',t:'Neither central estimate lies inside the other\'s uncertainty band. Investigate the causes (Pathway 2). Add explained causes as adjustments and choose the outcome. If the gap cannot be explained, Pathway 3 applies and the estimate stays at Level 4.'},
+  not_assessable:{l:'Not assessable',c:'warn',t:'No uncertainty is quantified on either side, so the agreement test cannot be applied. Enter uncertainties for the inventory, the measurements or both.'}
+};
+function flagText(x){
+  var n=x.unit?('"'+x.unit+'"'):'';
+  switch(x.code){
+    case 'single_reading': return 'Unit '+n+' has a single reading, so sampling variability cannot be estimated. Add readings from repeated surveys if you can.';
+    case 'unit_no_site_data': return 'Unit '+n+' has inventory sources but no site-level readings. Its sources are left out of the comparison and added back for Level 5.';
+    case 'unit_no_inventory': return 'Unit '+n+' has readings but no inventory sources. Check the unit names, or whether sources are missing from the inventory.';
+    case 'uncertainty_not_quantified': return 'No uncertainty is quantified, so agreement cannot be tested. Add uncertainties.';
+    case 'no_site_readings': return 'There are no site-level readings.';
+    case 'compensating_errors_possible': return 'The total agrees, but at least one reconciliation unit shows a discrepancy. Differences of opposite sign may be cancelling out. Reconcile at unit level before relying on the total.';
+  } return x.code;
+}
+function bu(){ var u=U(); return S.mode==='instantaneous'?{f:u.rf,unit:u.rate,tot:u.rate}:{f:u.mf,unit:u.mass+'/yr',tot:u.mass+'/yr'}; }
+function u95(v,s){ return v>0&&s>0?Z95*s/Math.abs(v)*100:null; }
+function pm(v,s){ var q=u95(v,s); return q===null?'uncertainty not quantified':'± '+fmt(q,q<10?1:0)+' % (95 %)'; }
+function render(L){
+  var r=L.r, s=r.site, u=L.u, b=bu(), st=STATUS[s.status], f2=b.f;
+  $('k-status').textContent=st.l;
+  var chA=s.band_B_contains_A, chB=s.band_A_contains_B; function yn(x){return x===null?'not tested':(x?'yes':'no');}
+  $('k-status-s').textContent='Inventory inside site-level band: '+yn(chA)+'. Site-level inside inventory band: '+yn(chB)+'.';
+  $('k-a').textContent=f(s.A*f2); $('k-a-s').textContent=b.unit+', '+pm(s.A,s.sigma_A);
+  $('k-b').textContent=f(s.B*f2); $('k-b-s').textContent=b.unit+', '+pm(s.B,s.sigma_B);
+  $('k-d').textContent=sf(s.d*f2); $('k-d-s').textContent=b.unit+', '+(s.rel_diff===null?'relative gap not defined':pc(s.rel_diff)+' % of the inventory');
+  var v=$('verd'); v.innerHTML='';
+  v.appendChild(el('span',{'class':'pill '+st.c,text:st.l})); v.appendChild(document.createTextNode(st.t));
+  if(S.adj.length&&r.site.d!==0){
+    var ex=r.adjustments.explained, share=ex/s.d*100;
+    v.appendChild(document.createTextNode(' Entered adjustments account for '+sf(ex*f2)+' '+b.unit+' of the '+sf(s.d*f2)+' gap ('+fmt(share,0)+' %), leaving '+sf(r.adjustments.residual*f2)+' unexplained.'));
+  }
+  var fl=$('flags'); fl.innerHTML='';
+  r.flags.forEach(function(x){fl.appendChild(el('li',{text:flagText(x)}));});
+  $('leg-conf').textContent='Bars show the '+fmt(L.conf*100,0)+' % interval around each estimate (lower end cut at zero).';
+  drawSvg($('ch1'),chart1(L));
+  $('ch1-cap').textContent='Overlapping bars suggest consistency. Both central estimates are shown by the square markers. Basis: '+(S.mode==='instantaneous'?'instantaneous rates':'annual values')+' in '+b.unit+'.';
+  // units table
+  var t=$('t-units'); t.innerHTML='';
+  var hr=el('tr'); [['Unit','l'],['Inventory '+b.unit,'num'],['Site-level '+b.unit,'num'],['Gap','num'],['Readings','num'],['Status','l']].forEach(function(x){hr.appendChild(el('th',{text:x[0],'class':x[1]}));});
+  t.appendChild(el('thead',{},[hr])); var tb=el('tbody');
+  r.units.forEach(function(x){
+    var tr=el('tr'); tr.appendChild(el('td',{text:x.unit,'class':'l rl'}));
+    if(x.status==='no_site_data'){ for(var q=0;q<4;q++) tr.appendChild(el('td',{text:'-','class':'num'})); tr.appendChild(el('td',{text:'No site-level data','class':'l'})); }
+    else{
+      tr.appendChild(el('td',{text:f(x.A*f2)+(x.quantified_A?' ± '+fmt(u95(x.A,x.sigma_A)||0,0)+' %':''),'class':'num'}));
+      tr.appendChild(el('td',{text:f(x.B*f2)+(x.quantified_B?' ± '+fmt(u95(x.B,x.sigma_B)||0,0)+' %':''),'class':'num'}));
+      tr.appendChild(el('td',{text:sf(x.d*f2)+(x.rel_diff===null?'':' ('+pc(x.rel_diff)+' %)'),'class':'num'}));
+      tr.appendChild(el('td',{text:String(x.n_readings),'class':'num'}));
+      tr.appendChild(el('td',{text:STATUS[x.status].l,'class':'l'}));
+    }
+    tb.appendChild(tr);
+  }); t.appendChild(tb);
+  // waterfall
+  drawSvg($('ch2'),chart2(L));
+  $('ch2-cap').textContent='Inventory, plus each adjustment you entered, plus the unexplained remainder, equals the site-level result ('+b.unit+'). A large unexplained bar means the investigation is not finished.';
+  renderL5(L); renderEU(L);
+}
+var L5LAB={L4_as_L5:['Level 4 kept as Level 5','P1, P2d','P1, P2d'],site_based:['Site-level annualised plus omitted sources','P2c, or P1 on site basis','P2c, P1'],L4_plus_diff:['Level 4 plus annualised difference','P2b','P2b'],L4_plus_adj:['Level 4 plus explained adjustments','P2a, P2b','P2a, P2b']};
+function renderL5(L){
+  var r=L.r, u=L.u, c=r.level5.candidates, sel=r.level5.selected, o=r.level5.outcome, a=r.annual;
+  var intro=$('l5-intro');
+  if(o==='P3') intro.textContent='Pathway 3 (unresolved): the estimate stays at Level 4. The OGMP material says an unresolved case with good documentation can still be considered for the Gold Standard. The candidates below are shown for information only.';
+  else if(!o) intro.textContent='Choose a reconciliation outcome in the settings to select the Level 5 estimate. All candidates are shown here, in '+u.mass+' CH₄ per year.';
+  else if(sel) intro.textContent='Outcome '+o+' selected. The Level 5 estimate is '+f(sel.value*u.mf)+' '+u.mass+' CH₄ per year'+(sel.U95_pct===null?'':' ± '+fmt(sel.U95_pct,sel.U95_pct<10?1:0)+' % (95 %)')+'.';
+  else intro.textContent='Outcome '+o+' needs an annual value for every adjustment. Add them to build this estimate.';
+  var t=$('t-l5'); t.innerHTML='';
+  var hr=el('tr'); [['Estimate','l'],['Pathway','l'],[u.mass+' CH₄/yr','num'],['Uncertainty (95 %)','num'],['95 % interval','num']].forEach(function(x){hr.appendChild(el('th',{text:x[0],'class':x[1]}));});
+  t.appendChild(el('thead',{},[hr])); var tb=el('tbody');
+  ['L4_as_L5','site_based','L4_plus_diff','L4_plus_adj'].forEach(function(k){
+    var tr=el('tr',(sel&&sel.key===k)?{'class':'sel'}:{}); var e=c[k];
+    tr.appendChild(el('td',{text:L5LAB[k][0]+((sel&&sel.key===k)?' (selected)':''),'class':'l'})); tr.appendChild(el('td',{text:L5LAB[k][1],'class':'l'}));
+    if(!e){ tr.appendChild(el('td',{text:'needs annual adjustment values','class':'num',colspan:3})); }
+    else{
+      tr.appendChild(el('td',{text:f(e.value*u.mf),'class':'num'})); tr.appendChild(el('td',{text:e.U95_pct===null?'-':'± '+fmt(e.U95_pct,e.U95_pct<10?1:0)+' %','class':'num'}));
+      var h=Z95*e.sigma; tr.appendChild(el('td',{text:f(Math.max(0,e.value-h)*u.mf)+' to '+f((e.value+h)*u.mf),'class':'num'}));
+    }
+    tb.appendChild(tr);
+  }); t.appendChild(tb);
+  var nOm=L.inp.sources.filter(function(x){return !(x.in_scope!==false&&L.inp.readings.some(function(q){return q.unit===x.unit;}));}).length;
+  $('l5-note').textContent='Inventory total (Level 4): '+f(a.L4*u.mf)+' '+u.mass+'/yr. '+(nOm?nOm+' source'+(nOm===1?' is':'s are')+' left out of the comparison ('+f(a.omitted*u.mf)+' '+u.mass+'/yr) and included in the site-level based estimate. ':'')+'Level 5 must include all sources, including below-detection, intermittent, abnormal and newly found ones. Check that none are missing.';
+}
+function renderEU(L){
+  var s=L.r.site, box=$('eu'), conf=fmt(L.conf*100,0); box.innerHTML='';
+  var p1=el('p'); 
+  if(s.z_stat===null&&s.eu_significant===false) p1.textContent='The indicator cannot be evaluated because no uncertainty is entered.';
+  else if(s.z_stat===null) p1.textContent='The indicator cannot be evaluated without uncertainties, and the central estimates differ.';
+  else if(s.eu_significant) p1.textContent='Indicator: the gap is statistically significant at '+conf+' % confidence (|z| = '+fmt(Math.abs(s.z_stat),2)+', threshold '+fmt(L.r.z,2)+').';
+  else p1.textContent='Indicator: the gap is not statistically significant at '+conf+' % confidence (|z| = '+fmt(Math.abs(s.z_stat),2)+', threshold '+fmt(L.r.z,2)+').';
+  box.appendChild(p1);
+  var p2=el('p'); p2.innerHTML='Article 12(6) of <a href="https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=OJ:L_202401787">Regulation (EU) 2024/1787</a> requires source-level and site-level results to be compared. A statistically significant discrepancy has to be notified to the competent authority without delay, before the end of the reporting period. The reconciliation follows as soon as possible and its results are reported no later than the next reporting period. It must address at least the accuracy and appropriateness of technologies and methods and the data uncertainties, including extrapolation, and numerical adjustments must be implemented.';
+  box.appendChild(p2);
+  var p3=el('p'); p3.innerHTML='The regulation does not define the test numerically, so this indicator is a screening aid and not a legal determination. Reporting dates were amended in late 2026. Check them in the <a href="/tools/eu-methane-regulation-readiness/">readiness check</a> and confirm the approach with your competent authority or verifier.';
+  box.appendChild(p3);
+}
+
+/* ---- charts: shapes shared by SVG and PDF ---- */
+function niceStep(range,target){ var raw=range/target, mag=Math.pow(10,Math.floor(Math.log10(raw))), q=raw/mag; return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*mag; }
+function trunc(s,n){ s=String(s); return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s; }
+function wrapLab(s,n,maxl){
+  var words=String(s).split(/\s+/),lines=[],cur='';
+  words.forEach(function(w){ var t=cur?cur+' '+w:w; if(t.length<=n||!cur) cur=t; else {lines.push(cur);cur=w;} });
+  if(cur) lines.push(cur);
+  if(lines.length>maxl){ lines=lines.slice(0,maxl); lines[maxl-1]=trunc(lines[maxl-1]+'…',n); }
+  return lines.map(function(l){return trunc(l,n);});
+}
+function chart1(L){
+  var r=L.r, z=r.z, b=bu(), k=b.f, rows=[], sh=[];
+  var W=640, Lm=130, R=24, T=14, RH=62, B=48;
+  rows.push({n:r.units.length>1?'All compared':(r.units[0]?r.units[0].unit:'Site'),A:r.site.A,sA:r.site.sigma_A,B:r.site.B,sB:r.site.sigma_B});
+  if(r.units.length>1) r.units.forEach(function(x){ if(x.status!=='no_site_data') rows.push({n:x.unit,A:x.A,sA:x.sigma_A,B:x.B,sB:x.sigma_B}); });
+  var H=T+rows.length*RH+B, hi=0;
+  rows.forEach(function(q){hi=Math.max(hi,q.A+z*q.sA,q.B+z*q.sB);}); hi*=k; if(!(hi>0)) hi=1;
+  var step=niceStep(hi*1.05,5), xmax=Math.ceil(hi*1.04/step)*step;
+  var X=function(v){return Lm+(W-Lm-R)*(v*k)/xmax;};
+  for(var v=0;v<=xmax+step*0.001;v+=step){ sh.push({k:'l',x1:X(v/k),x2:X(v/k),y1:T,y2:H-B+4,c:v===0?'ink':'ax',w:1}); sh.push({k:'t',x:X(v/k),y:H-B+22,s:fmt(+v.toPrecision(6),step<1?2:0),a:'middle',c:'mut',z:13}); }
+  sh.push({k:'t',x:(Lm+W-R)/2,y:H-8,s:b.unit,a:'middle',c:'mut',z:13});
+  rows.forEach(function(q,i){
+    var y0=T+i*RH;
+    sh.push({k:'t',x:Lm-12,y:y0+RH/2+4,s:trunc(q.n,16),a:'end',c:'ink',z:14,b:true});
+    [[q.A,q.sA,'inv',y0+20],[q.B,q.sB,'site',y0+42]].forEach(function(p){
+      var c=p[0],sg=p[1],col=p[2],y=p[3];
+      if(sg>0){ var lo=Math.max(0,c-z*sg), hi2=c+z*sg;
+        sh.push({k:'l',x1:X(lo),x2:X(hi2),y1:y,y2:y,c:col,w:4});
+        sh.push({k:'l',x1:X(lo),x2:X(lo),y1:y-7,y2:y+7,c:col,w:2}); sh.push({k:'l',x1:X(hi2),x2:X(hi2),y1:y-7,y2:y+7,c:col,w:2}); }
+      else sh.push({k:'t',x:X(c)+12,y:y+4,s:'no uncertainty entered',a:'start',c:'mut',z:12});
+      sh.push({k:'r',x:X(c)-5,y:y-5,w:10,h:10,c:col});
+    });
+  });
+  return {W:W,H:H,shapes:sh};
+}
+function chart2(L){
+  var r=L.r, b=bu(), k=b.f, W=640, H=330, Lm=74, R=16, T=26, B=70, sh=[], items=[], run=0, i;
+  var wf=r.waterfall;
+  wf.forEach(function(x,j){
+    if(x.key==='inventory'){ items.push({n:'Inventory',a:0,b:x.value,c:'inv',v:x.value}); run=x.value; }
+    else if(x.key==='adjustment'){ var lab=(L.inp.adjustments[j-1]&&L.inp.adjustments[j-1].label)||CAUSES[x.cause]||'Adjustment'; items.push({n:lab,a:run,b:run+x.value,c:'adj',v:x.value,d:true}); run+=x.value; }
+    else if(x.key==='unexplained'){ items.push({n:'Unexplained',a:run,b:run+x.value,c:'bad',v:x.value,d:true}); run+=x.value; }
+    else items.push({n:'Site-level',a:0,b:x.value,c:'site',v:x.value});
+  });
+  var lo=0,hi=0; items.forEach(function(q){lo=Math.min(lo,q.a,q.b);hi=Math.max(hi,q.a,q.b);}); lo*=k; hi*=k; if(hi===lo) hi=lo+1;
+  var step=niceStep(hi-lo,5), ymin=Math.floor(lo/step)*step, ymax=Math.ceil(hi/step)*step;
+  var Y=function(v){return T+(H-T-B)*(1-(v*k-ymin)/(ymax-ymin));};
+  for(var t=ymin;t<=ymax+step*0.001;t+=step){ var yy=T+(H-T-B)*(1-(t-ymin)/(ymax-ymin)); sh.push({k:'l',x1:Lm,x2:W-R,y1:yy,y2:yy,c:Math.abs(t)<1e-9?'ink':'ax',w:1}); sh.push({k:'t',x:Lm-8,y:yy+4,s:fmt(+t.toPrecision(6),step<1?2:0),a:'end',c:'mut',z:13}); }
+  var n=items.length, slot=(W-Lm-R)/n, bw=Math.min(slot*0.62,70);
+  items.forEach(function(q,j){
+    var cx=Lm+slot*(j+0.5), y1=Y(q.a), y2=Y(q.b), top=Math.min(y1,y2), h=Math.max(Math.abs(y2-y1),1.5);
+    sh.push({k:'r',x:cx-bw/2,y:top,w:bw,h:h,c:q.c});
+    if(j<n-1){ var nxt=items[j+1], lvl=q.d||j===0?q.b:q.b; sh.push({k:'l',x1:cx+bw/2,x2:cx+slot-bw/2,y1:Y(lvl),y2:Y(lvl),c:'ax',w:1}); }
+    var lab=q.d?sf(q.v*k):f(q.v*k);
+    sh.push({k:'t',x:cx,y:top-6,s:lab,a:'middle',c:'ink',z:13,b:true});
+    var ln=wrapLab(q.n,Math.max(8,Math.floor(slot/6.4)),2); ln.forEach(function(t,li){ sh.push({k:'t',x:cx,y:H-B+20+li*15,s:t,a:'middle',c:'mut',z:12}); });
+  });
+  sh.push({k:'t',x:Lm,y:14,s:b.unit,a:'start',c:'mut',z:13});
+  return {W:W,H:H,shapes:sh};
+}
+var SVGC={inv:'var(--accent)',site:'var(--warn)',adj:'var(--muted)',bad:'var(--bad)',ink:'var(--ink)',mut:'var(--muted)',ax:'var(--rule)'};
+function drawSvg(svg,ch){
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox','0 0 '+ch.W+' '+ch.H);
+  var NS='http://www.w3.org/2000/svg';
+  ch.shapes.forEach(function(s){
+    var e;
+    if(s.k==='l'){ e=document.createElementNS(NS,'line'); e.setAttribute('x1',s.x1);e.setAttribute('x2',s.x2);e.setAttribute('y1',s.y1);e.setAttribute('y2',s.y2); e.style.stroke=SVGC[s.c]; e.style.strokeWidth=s.w; }
+    else if(s.k==='r'){ e=document.createElementNS(NS,'rect'); e.setAttribute('x',s.x);e.setAttribute('y',s.y);e.setAttribute('width',s.w);e.setAttribute('height',s.h); e.style.fill=SVGC[s.c]; }
+    else { e=document.createElementNS(NS,'text'); e.setAttribute('x',s.x); e.setAttribute('y',s.y); e.setAttribute('text-anchor',s.a); e.style.fill=SVGC[s.c]; e.style.fontSize=s.z+'px'; e.style.fontFamily='var(--font)'; if(s.b) e.style.fontWeight='700'; e.textContent=s.s; }
+    svg.appendChild(e);
+  });
+}
+
+/* ---- JSON export ---- */
+function download(blob,name){ var url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},4000); }
+$('json').addEventListener('click',function(){ var b=buildInput(); if(b.errs.length){showErrs(b.errs);return;} download(new Blob([JSON.stringify(b.inp,null,2)],{type:'application/json'}),'ogmp-reconcile-input.json'); });
+
+/* theme toggle */
+(function(){var e=document.querySelector('.theme-toggle'),a=document.documentElement;
+ var n=function(){return a.dataset.theme==='dark'?'dark':'light'};
+ var r=function(){var d=n()==='dark';e.textContent=d?'Light':'Dark';e.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');e.hidden=false};
+ e.addEventListener('click',function(){var t=n()==='dark'?'light':'dark';a.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(x){}r();});r();})();
+if(GH_URL){ $('gh-line').innerHTML='The method specification and the shared test cases are published as open source in the <a href="'+GH_URL+'">ogmp-reconcile repository</a>. The numbers on this page are checked against them.'; }
+/* ===== PDF (minimal writer: Helvetica, A4) ===== */
+var HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function clean(s){
+  return String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,'...').replace(/\u2264/g,'<=').replace(/\u2192/g,'->').replace(/\u03c3/g,'sigma')
+   .replace(/[\u2080-\u2089]/g,function(c){return String(c.charCodeAt(0)-0x2080);})
+   .replace(/[^\x20-\x7e\u00e4\u00c4\u00f6\u00d6\u00e5\u00c5\u00e9\u00b1\u00b0\u00d7\u00b7]/g,'?');
+}
+function cw(ch,bold){var c=ch.charCodeAt(0);var w=(c>=32&&c<=126)?HW[c-32]:556;return bold?w*1.06:w;}
+function sw(s,size,bold){var t=0;s=clean(s);for(var i=0;i<s.length;i++)t+=cw(s[i],bold);return t*size/1000;}
+function wrapT(s,size,bold,width){
+  s=clean(s); var words=s.split(/\s+/),lines=[],cur='';
+  words.forEach(function(w){var t=cur?cur+' '+w:w; if(sw(t,size,bold)<=width||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur); return lines;
+}
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+var TEAL=[0.11,0.353,0.4],INK=[0.13,0.16,0.16],MUT=[0.28,0.34,0.34],WASH=[0.878,0.91,0.91],RULE=[0.76,0.81,0.81],AMB=[0.54,0.35,0],BADC=[0.66,0.22,0.18],ADJC=[0.45,0.55,0.55];
+var PC={inv:TEAL,site:AMB,adj:ADJC,bad:BADC,ink:INK,mut:MUT,ax:RULE};
+function col(c){return c[0].toFixed(3)+' '+c[1].toFixed(3)+' '+c[2].toFixed(3);}
+function truncW(s,size,bold,w){ s=clean(s); if(sw(s,size,bold)<=w) return s; while(s.length>1&&sw(s+'...',size,bold)>w) s=s.slice(0,-1); return s+'...'; }
+
+function buildPdf(L){
+  var r=L.r,s=r.site,u=L.u,b=bu(),f2=b.f,inp=L.inp,inst=r.mode==='instantaneous';
+  var W=595.28,H=841.89,M=50,CW=W-2*M,TOP=H-86,BOT=64;
+  var pages=[],cs=[],y=TOP;
+  function newPage(){ if(cs.length)pages.push(cs.join('\n')); cs=[]; y=TOP; }
+  function ensure(h){ if(y-h<BOT) newPage(); }
+  function text(t,x,yy,size,bold,color){ cs.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+col(color||INK)+' rg '+x.toFixed(2)+' '+yy.toFixed(2)+' Td ('+esc(clean(t))+') Tj ET'); }
+  function rect(x,yy,w,h,color){ cs.push(col(color)+' rg '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f'); }
+  function line(x1,y1,x2,y2,color,wd){ cs.push(col(color)+' RG '+(wd||0.6)+' w '+x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S'); }
+  function para(t,size,bold,color,x,width,lead){ lead=lead||size*1.35; x=x||M; width=width||CW; wrapT(t,size,bold,width).forEach(function(l){ ensure(lead); y-=lead; text(l,x,y,size,bold,color); }); }
+  function heading(t,need){ ensure(46+(need||0)); y-=14; line(M,y,W-M,y,INK,0.8); y-=18; text(t,M,y,12.5,true,INK); y-=4; }
+  function row(a,v,bold){ ensure(18); y-=15; text(a,M,y,10,!!bold,INK); var t=clean(v); text(t,W-M-sw(t,10,!!bold),y,10,!!bold,INK); y-=3; line(M,y,W-M,y,RULE,0.4); }
+  function table(cols,rows,selIdx){ // cols: [{h,w (fraction),a:'l'|'r'}]
+    var x=[],acc=M; cols.forEach(function(c){x.push(acc);acc+=c.w*CW;});
+    ensure(40); y-=14; cols.forEach(function(c,i){ var t=truncW(c.h,8.5,true,c.w*CW-8); text(t,c.a==='r'?x[i]+c.w*CW-sw(t,8.5,true)-4:x[i],y,8.5,true,MUT); });
+    y-=4; line(M,y,W-M,y,INK,0.6);
+    rows.forEach(function(rw,ri){ ensure(18); y-=14; if(ri===selIdx) rect(M,y-4,CW,15,WASH);
+      cols.forEach(function(c,i){ var t=truncW(String(rw[i]),9,ri===selIdx,c.w*CW-8); text(t,c.a==='r'?x[i]+c.w*CW-sw(t,9,ri===selIdx)-4:x[i],y,9,ri===selIdx,INK); });
+      y-=4; line(M,y,W-M,y,RULE,0.4); });
+  }
+  function chartPdf(ch){
+    var sc=CW/ch.W, hh=ch.H*sc; ensure(hh+8); var top=y-4;
+    ch.shapes.forEach(function(sp){
+      if(sp.k==='l') line(M+sp.x1*sc,top-sp.y1*sc,M+sp.x2*sc,top-sp.y2*sc,PC[sp.c],Math.max(0.4,sp.w*sc));
+      else if(sp.k==='r') rect(M+sp.x*sc,top-(sp.y+sp.h)*sc,sp.w*sc,sp.h*sc,PC[sp.c]);
+      else { var size=sp.z*sc, t=clean(sp.s), wv=sw(t,size,!!sp.b), x0=M+sp.x*sc; if(sp.a==='middle') x0-=wv/2; else if(sp.a==='end') x0-=wv; text(t,x0,top-sp.y*sc,size,!!sp.b,PC[sp.c]); }
+    });
+    y=top-hh-4;
+  }
+  function relTxt(){ return s.rel_diff===null?'n/a':pc(s.rel_diff)+' %'; }
+  var st=STATUS[s.status], conf=fmt(L.conf*100,0);
+
+  y-=28; text('Methane reconciliation summary',M,y,20,true,INK);
+  y-=16; text((S.asset?S.asset+'  |  ':'')+(S.year?'Reporting year '+S.year+'  |  ':'')+'Prepared '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),M,y,9.5,false,MUT);
+  y-=13; text('Inventory vs site-level, OGMP 2.0 Level 4 to Level 5',M,y,9.5,false,MUT);
+  y-=14; var boxH=84; ensure(boxH+10);
+  rect(M,y-boxH,CW,boxH,WASH); rect(M,y-boxH,4,boxH,s.status==='agreement'?TEAL:(s.status==='discrepancy'?BADC:AMB));
+  text('RESULT',M+16,y-18,8,true,MUT); text(st.l,M+16,y-46,20,true,INK);
+  text('Inventory',M+215,y-18,8,true,MUT); text(f(s.A*f2),M+215,y-42,15,true,INK); text(b.unit+', '+pm(s.A,s.sigma_A),M+215,y-56,8,false,MUT);
+  text('Site-level',M+325,y-18,8,true,MUT); text(f(s.B*f2),M+325,y-42,15,true,INK); text(b.unit+', '+pm(s.B,s.sigma_B),M+325,y-56,8,false,MUT);
+  text('Gap',M+435,y-18,8,true,MUT); text(sf(s.d*f2),M+435,y-42,15,true,INK); text(relTxt(),M+435,y-56,8,false,MUT);
+  text('Tests at '+conf+' % confidence. Basis: '+(inst?'instantaneous rates':'annual values')+'.',M+16,y-74,8.5,false,MUT);
+  y-=boxH+4;
+  y-=2; para(st.t,9.5,false,INK);
+  if(S.adj.length&&s.d!==0) para('Entered adjustments account for '+sf(r.adjustments.explained*f2)+' '+b.unit+' of the gap; '+sf(r.adjustments.residual*f2)+' '+b.unit+' remain unexplained.',9.5,false,INK);
+
+  heading('Comparison');
+  row('Inventory, compared sources',f(s.A*f2)+' '+b.unit+(s.quantified_A?'  ('+pm(s.A,s.sigma_A)+')':''));
+  row('Site-level result',f(s.B*f2)+' '+b.unit+(s.quantified_B?'  ('+pm(s.B,s.sigma_B)+')':''));
+  row('Gap, site-level minus inventory',sf(s.d*f2)+' '+b.unit+'  ('+relTxt()+')',true);
+  row('Site-level inside inventory band',s.band_A_contains_B===null?'not tested (inventory uncertainty not entered)':(s.band_A_contains_B?'yes':'no'));
+  row('Inventory inside site-level band',s.band_B_contains_A===null?'not tested (site-level uncertainty not entered)':(s.band_B_contains_A?'yes':'no'));
+  row('Gap above materiality flag ('+fmt(+S.mat,0)+' %)',s.material?'yes':'no');
+  row('Statistical indicator, Art. 12(6)',s.z_stat===null?'not evaluable':(s.eu_significant?'significant':'not significant')+' (|z| = '+fmt(Math.abs(s.z_stat),2)+', threshold '+fmt(r.z,2)+')');
+
+  var c1=chart1(L); heading('Uncertainty intervals',c1.H*CW/c1.W); chartPdf(c1);
+  para('Bars show the '+conf+' % interval around each estimate (lower end cut at zero). Teal: inventory. Amber: site-level.',8.5,false,MUT);
+  var ucols=[{h:'Unit',w:.2,a:'l'},{h:'Inventory ('+b.unit+')',w:.22,a:'r'},{h:'Site-level ('+b.unit+')',w:.22,a:'r'},{h:'Gap',w:.17,a:'r'},{h:'n',w:.05,a:'r'},{h:'Status',w:.14,a:'l'}];
+  table(ucols,r.units.map(function(x){ if(x.status==='no_site_data') return [x.unit,'-','-','-','-','No site data'];
+    return [x.unit,f(x.A*f2),f(x.B*f2),sf(x.d*f2)+(x.rel_diff===null?'':' ('+pc(x.rel_diff)+'%)'),String(x.n_readings),STATUS[x.status].l]; }));
+  if(r.flags.length){ y-=6; text('Flags',M,y-10,10,true,INK); y-=10; r.flags.forEach(function(x){ para('- '+flagText(x),9,false,INK,M+6,CW-6); }); }
+
+  var c2=chart2(L); heading('Where the gap comes from',c2.H*CW/c2.W); chartPdf(c2);
+  para('Inventory, plus each adjustment entered, plus the unexplained remainder, equals the site-level result ('+b.unit+').',8.5,false,MUT);
+
+  heading('Level 5 estimate');
+  var sel=r.level5.selected, o=r.level5.outcome;
+  if(o==='P3') para('Pathway 3 (unresolved): the estimate stays at Level 4. Candidates are shown for information.',9.5,false,INK);
+  else if(!o) para('No reconciliation outcome selected. All candidates are shown.',9.5,false,INK);
+  else if(sel) para('Outcome '+o+': Level 5 estimate '+f(sel.value*u.mf)+' '+u.mass+' CH4 per year'+(sel.U95_pct===null?'':', '+fmt(sel.U95_pct,sel.U95_pct<10?1:0)+' % uncertainty (95 %)')+'.',9.5,true,INK);
+  else para('Outcome '+o+': the selected estimate needs an annual value for every adjustment.',9.5,false,INK);
+  var keys=['L4_as_L5','site_based','L4_plus_diff','L4_plus_adj'], c=r.level5.candidates, selIdx=-1;
+  var lrows=keys.map(function(k,i){ var e=c[k]; if(sel&&sel.key===k) selIdx=i; var lab=L5LAB[k][0];
+    if(!e) return [lab,L5LAB[k][2],'n/a','n/a','n/a'];
+    var h=Z95*e.sigma; return [lab,L5LAB[k][2],f(e.value*u.mf),e.U95_pct===null?'-':'+/- '+fmt(e.U95_pct,e.U95_pct<10?1:0)+' %',f(Math.max(0,e.value-h)*u.mf)+' to '+f((e.value+h)*u.mf)]; });
+  table([{h:'Estimate',w:.42,a:'l'},{h:'Pathway',w:.14,a:'l'},{h:u.mass+' CH4/yr',w:.14,a:'r'},{h:'Unc. (95 %)',w:.14,a:'r'},{h:'95 % interval',w:.16,a:'r'}],lrows,selIdx);
+  y-=4; para('Inventory total (Level 4): '+f(r.annual.L4*u.mf)+' '+u.mass+'/yr. Level 5 must include all sources, including below-detection, intermittent, abnormal and newly found ones.',8.5,false,MUT);
+
+  heading('EU methane regulation, Article 12(6)');
+  para('Regulation (EU) 2024/1787 requires source-level and site-level results to be compared. A statistically significant discrepancy has to be notified to the competent authority without delay, before the end of the reporting period, and reconciled as soon as possible. The reconciliation must address at least the accuracy and appropriateness of methods and the data uncertainties, including extrapolation, and numerical adjustments must be implemented. The regulation does not define the test numerically, so the indicator above is a screening aid, not a legal determination. Reporting dates were amended in late 2026: check current dates and confirm the approach with the competent authority or verifier.',9,false,MUT);
+
+  heading('Input data');
+  var sc2=[{h:'Source',w:.26,a:'l'},{h:'Unit',w:.16,a:'l'},{h:u.mass+'/yr',w:.14,a:'r'}];
+  if(inst) sc2.push({h:u.rate,w:.12,a:'r'});
+  sc2.push({h:'Unc. %',w:.1,a:'r'}); sc2.push({h:'Scope',w:.22-(inst?.12:0)+(inst?0:0),a:'l'});
+  var tot=sc2.reduce(function(a,c){return a+c.w;},0); sc2.forEach(function(c){c.w=c.w/tot;});
+  table(sc2,inp.sources.map(function(x){ var rw=[x.id,x.unit,f(x.annual_t*u.mf)]; if(inst) rw.push(x.rate_kgh===undefined?'-':f(x.rate_kgh*u.rf)); rw.push(fmt(x.unc_pct,0)); rw.push(x.in_scope?'In scope':'Out: '+(REASONS[x.scope_reason]||'other')); return rw; }));
+  y-=12; table([{h:'Reading',w:.34,a:'l'},{h:'Unit',w:.26,a:'l'},{h:'Rate ('+u.rate+')',w:.22,a:'r'},{h:'Unc. %',w:.18,a:'r'}],inp.readings.map(function(x){return [x.id,x.unit,f(x.rate_kgh*u.rf),fmt(x.unc_pct,0)];}));
+  if(inp.adjustments.length){ y-=12; table([{h:'Adjustment',w:.5,a:'l'},{h:'Cause',w:.22,a:'l'},{h:'Effect ('+(inst?u.rate:u.mass+'/yr')+')',w:.16,a:'r'},{h:'Unc. %',w:.12,a:'r'}],inp.adjustments.map(function(x){return [x.label||'-',CAUSES[x.cause]||x.cause,sf(x.value*(inst?u.rf:u.mf)),fmt(x.unc_pct,0)];})); }
+  y-=4; para('Settings: operating hours '+fmt(+S.hours,0)+', extrapolation uncertainty '+fmt(+S.temporal||0,0)+' %, source error correlation '+(+S.rho||0)+'.',8.5,false,MUT);
+
+  heading('Method and limits');
+  para('Each 95 % uncertainty is converted to a standard deviation. Source uncertainties are combined with the stated correlation. Site-level uncertainty combines instrument uncertainty, variation between readings and, for annual values, extrapolation uncertainty. Agreement follows the OGMP wording: the central estimate of one result lies within the uncertainty band of the other. Statistical consistency does not prove that an inventory is right. This summary is a screening and documentation aid, not verification, assurance or legal advice, and approved OGMP guidance and the regulation take precedence. Method specification (spec 0.1).',9,false,MUT);
+  y-=4; para('Free tool: aroheina.online/tools/ogmp-reconciliation/',9,true,TEAL);
+  pages.push(cs.join('\n'));
+
+  var N=pages.length;
+  var out=pages.map(function(p,k){
+    var d=[];
+    d.push('BT /F2 11 Tf '+col(TEAL)+' rg '+M+' '+(H-48)+' Td (Aroheina.Online) Tj ET');
+    var t='OGMP 2.0 reconciliation tool'; var tw=sw(t,9,false);
+    d.push('BT /F1 9 Tf '+col(MUT)+' rg '+(W-M-tw).toFixed(2)+' '+(H-48)+' Td ('+esc(t)+') Tj ET');
+    d.push(col(INK)+' RG 0.8 w '+M+' '+(H-58)+' m '+(W-M)+' '+(H-58)+' l S');
+    d.push(col(RULE)+' RG 0.6 w '+M+' 46 m '+(W-M)+' 46 l S');
+    d.push('BT /F1 8 Tf '+col(MUT)+' rg '+M+' 32 Td (aroheina.online  |  Screening aid, not verification or assurance) Tj ET');
+    var pn2='Page '+(k+1)+' of '+N; d.push('BT /F1 8 Tf '+col(MUT)+' rg '+(W-M-sw(pn2,8,false)).toFixed(2)+' 32 Td ('+pn2+') Tj ET');
+    return d.join('\n')+'\n'+p;
+  });
+  var objs=[]; objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  var kids=[]; for(var q=0;q<N;q++) kids.push((5+q*2)+' 0 R');
+  objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  out.forEach(function(cc,k){
+    objs[5+k*2]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+k*2)+' 0 R >>';
+    objs[6+k*2]='<< /Length '+cc.length+' >>\nstream\n'+cc+'\nendstream';
+  });
+  var pdf='%PDF-1.4\n', offs=[];
+  for(var z=1;z<objs.length;z++){ offs[z]=pdf.length; pdf+=z+' 0 obj\n'+objs[z]+'\nendobj\n'; }
+  var xr=pdf.length; pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(var j=1;j<objs.length;j++) pdf+=('0000000000'+offs[j]).slice(-10)+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  var bytes=new Uint8Array(pdf.length); for(var bb=0;bb<pdf.length;bb++) bytes[bb]=pdf.charCodeAt(bb)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+$('pdf').addEventListener('click',function(){ if(!last) return; download(buildPdf(last),'ogmp-reconciliation.pdf'); });
+window.OGMP.loadSpec=loadSpec; window.OGMP.state=S; window.OGMP.compute=compute;
+/* start with an empty form */
+S.sources=[newSrc()]; S.readings=[newRd()]; syncForm();
+
+})();
+</script>
+</body>
+</html>

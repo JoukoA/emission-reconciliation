@@ -1,0 +1,206 @@
+{
+  "name": "03-scope-omitted-and-unmeasured-unit",
+  "description": "One source excluded (below detection), one unit without readings. Omitted sources feed the site-based Level 5 estimate (P2c).",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8000,
+      "temporal_unc_pct": 10,
+      "outcome": "P2c"
+    },
+    "sources": [
+      {
+        "id": "a1",
+        "unit": "Pad A",
+        "annual_t": 30,
+        "unc_pct": 35
+      },
+      {
+        "id": "a2",
+        "unit": "Pad A",
+        "annual_t": 12,
+        "unc_pct": 60,
+        "in_scope": false,
+        "scope_reason": "below_detection"
+      },
+      {
+        "id": "b1",
+        "unit": "Pad B",
+        "annual_t": 25,
+        "unc_pct": 30
+      },
+      {
+        "id": "c1",
+        "unit": "Pad C",
+        "annual_t": 15,
+        "unc_pct": 40
+      }
+    ],
+    "readings": [
+      {
+        "id": "ra1",
+        "unit": "Pad A",
+        "rate_kgh": 5.2,
+        "unc_pct": 30
+      },
+      {
+        "id": "ra2",
+        "unit": "Pad A",
+        "rate_kgh": 4.6,
+        "unc_pct": 30
+      },
+      {
+        "id": "rb1",
+        "unit": "Pad B",
+        "rate_kgh": 3.9,
+        "unc_pct": 30
+      },
+      {
+        "id": "rb2",
+        "unit": "Pad B",
+        "rate_kgh": 4.3,
+        "unc_pct": 30
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 55,
+      "sigma_A": 6.583533168132174,
+      "B": 72.0,
+      "sigma_B": 6.769164382315129,
+      "d": 17.0,
+      "sigma_d": 9.442695346705845,
+      "z_stat": 1.8003334192001204,
+      "band_A_contains_B": false,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "fail",
+      "rel_diff": 0.3090909090909091,
+      "material": true,
+      "eu_significant": false,
+      "status": "discrepancy"
+    },
+    "units": [
+      {
+        "A": 30,
+        "sigma_A": 5.357241297708867,
+        "B": 39.2,
+        "sigma_B": 5.275251927540186,
+        "d": 9.200000000000003,
+        "sigma_d": 7.518531586745767,
+        "z_stat": 1.2236431933355782,
+        "band_A_contains_B": true,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": 0.30666666666666675,
+        "material": true,
+        "eu_significant": false,
+        "status": "agreement_review",
+        "unit": "Pad A",
+        "n_readings": 2
+      },
+      {
+        "A": 25,
+        "sigma_A": 3.826600926934905,
+        "B": 32.8,
+        "sigma_B": 4.2418514278304595,
+        "d": 7.799999999999997,
+        "sigma_d": 5.712808257749106,
+        "z_stat": 1.3653530187048954,
+        "band_A_contains_B": false,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "partial",
+        "rel_diff": 0.3119999999999999,
+        "material": true,
+        "eu_significant": false,
+        "status": "borderline",
+        "unit": "Pad B",
+        "n_readings": 2
+      },
+      {
+        "unit": "Pad C",
+        "status": "no_site_data"
+      }
+    ],
+    "flags": [
+      {
+        "code": "unit_no_site_data",
+        "unit": "Pad C"
+      }
+    ],
+    "annual": {
+      "L4": 82,
+      "sigma_L4": 8.136904942028796,
+      "omitted": 27,
+      "sigma_omitted": 4.781873383906791,
+      "compared_inventory": 55,
+      "sigma_compared_inventory": 6.583533168132174,
+      "site_level": 72.0,
+      "sigma_site_level": 6.769164382315129
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": 17.0,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 55
+      },
+      {
+        "key": "unexplained",
+        "value": 17.0
+      },
+      {
+        "key": "site_level",
+        "value": 72.0
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 82,
+          "sigma": 8.136904942028796,
+          "U95_pct": 19.44883003902734
+        },
+        "site_based": {
+          "value": 99.0,
+          "sigma": 8.287816328473982,
+          "U95_pct": 16.407900519486855
+        },
+        "L4_plus_diff": {
+          "value": 99.0,
+          "sigma": 12.464899415812102,
+          "U95_pct": 24.677529218086946
+        },
+        "L4_plus_adj": {
+          "value": 82.0,
+          "sigma": 8.136904942028796,
+          "U95_pct": 19.44883003902734
+        }
+      },
+      "selected": {
+        "key": "site_based",
+        "value": 99.0,
+        "sigma": 8.287816328473982,
+        "U95_pct": 16.407900519486855
+      },
+      "outcome": "P2c"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

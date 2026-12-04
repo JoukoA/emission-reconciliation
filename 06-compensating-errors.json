@@ -1,0 +1,187 @@
+{
+  "name": "06-compensating-errors",
+  "description": "Totals agree but the two pads differ in opposite directions: compensating errors flagged.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 0,
+      "outcome": "P1"
+    },
+    "sources": [
+      {
+        "id": "a",
+        "unit": "Pad A",
+        "annual_t": 40,
+        "unc_pct": 10
+      },
+      {
+        "id": "b",
+        "unit": "Pad B",
+        "annual_t": 40,
+        "unc_pct": 10
+      }
+    ],
+    "readings": [
+      {
+        "id": "ra1",
+        "unit": "Pad A",
+        "rate_kgh": 2.28,
+        "unc_pct": 5
+      },
+      {
+        "id": "ra2",
+        "unit": "Pad A",
+        "rate_kgh": 2.28,
+        "unc_pct": 5
+      },
+      {
+        "id": "rb1",
+        "unit": "Pad B",
+        "rate_kgh": 6.85,
+        "unc_pct": 5
+      },
+      {
+        "id": "rb2",
+        "unit": "Pad B",
+        "rate_kgh": 6.85,
+        "unc_pct": 5
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 80,
+      "sigma_A": 2.886203161952426,
+      "B": 79.9788,
+      "sigma_B": 1.1408196020476922,
+      "d": -0.021199999999993224,
+      "sigma_d": 3.103488046775827,
+      "z_stat": -0.006831023571048591,
+      "band_A_contains_B": true,
+      "band_B_contains_A": true,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "pass",
+      "rel_diff": -0.0002649999999999153,
+      "material": false,
+      "eu_significant": false,
+      "status": "agreement"
+    },
+    "units": [
+      {
+        "A": 40,
+        "sigma_A": 2.0408538276986157,
+        "B": 19.9728,
+        "sigma_B": 0.36028474070652133,
+        "d": -20.0272,
+        "sigma_d": 2.072411503639674,
+        "z_stat": -9.663717830569468,
+        "band_A_contains_B": false,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": -0.50068,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Pad A",
+        "n_readings": 2
+      },
+      {
+        "A": 40,
+        "sigma_A": 2.0408538276986157,
+        "B": 60.006,
+        "sigma_B": 1.082434418350733,
+        "d": 20.006,
+        "sigma_d": 2.3101403888210736,
+        "z_stat": 8.660079749616255,
+        "band_A_contains_B": false,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": 0.50015,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Pad B",
+        "n_readings": 2
+      }
+    ],
+    "flags": [
+      {
+        "code": "compensating_errors_possible"
+      }
+    ],
+    "annual": {
+      "L4": 80,
+      "sigma_L4": 2.886203161952426,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 80,
+      "sigma_compared_inventory": 2.886203161952426,
+      "site_level": 79.9788,
+      "sigma_site_level": 1.1408196020476922
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": -0.021199999999993224,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 80
+      },
+      {
+        "key": "unexplained",
+        "value": -0.021199999999993224
+      },
+      {
+        "key": "site_level",
+        "value": 79.9788
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 80,
+          "sigma": 2.886203161952426,
+          "U95_pct": 7.0710678118654755
+        },
+        "site_based": {
+          "value": 79.9788,
+          "sigma": 1.1408196020476922,
+          "U95_pct": 2.7956975259328636
+        },
+        "L4_plus_diff": {
+          "value": 79.9788,
+          "sigma": 4.238137179061647,
+          "U95_pct": 10.38599757998496
+        },
+        "L4_plus_adj": {
+          "value": 80.0,
+          "sigma": 2.886203161952426,
+          "U95_pct": 7.0710678118654755
+        }
+      },
+      "selected": {
+        "key": "L4_as_L5",
+        "value": 80,
+        "sigma": 2.886203161952426,
+        "U95_pct": 7.0710678118654755
+      },
+      "outcome": "P1"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

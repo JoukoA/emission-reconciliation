@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ogmp-reconcile input, spec version 0.1",
+  "type": "object",
+  "required": ["schema", "sources", "readings"],
+  "properties": {
+    "schema": { "const": "ogmp-reconcile/0.1" },
+    "asset": {
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "reporting_year": { "type": "integer" } }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["annualized", "instantaneous"], "default": "annualized" },
+        "confidence": { "enum": [0.9, 0.95, 0.99], "default": 0.95 },
+        "correlation": { "type": "number", "minimum": 0, "maximum": 1, "default": 0 },
+        "operating_hours": { "type": "number", "exclusiveMinimum": 0, "maximum": 8784, "default": 8760 },
+        "temporal_unc_pct": { "type": "number", "minimum": 0, "default": 0 },
+        "materiality_pct": { "type": "number", "minimum": 0, "default": 30 },
+        "outcome": { "enum": ["P1", "P2a", "P2b", "P2c", "P2d", "P3", null] },
+        "l5_basis": { "enum": ["L4", "site", "adjustments", "difference", null] }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["annual_t"],
+        "properties": {
+          "id": { "type": "string" },
+          "unit": { "type": "string", "default": "Site" },
+          "category": { "type": "string" },
+          "annual_t": { "type": "number", "minimum": 0, "description": "Annual methane emissions, tonnes CH4 per year" },
+          "rate_kgh": { "type": "number", "minimum": 0, "description": "Rate during the site-level measurement, kg CH4 per hour. Required for every source in instantaneous mode." },
+          "unc_pct": { "type": "number", "minimum": 0, "description": "Expanded uncertainty at 95 % confidence, half-width as a percentage of the value" },
+          "in_scope": { "type": "boolean", "default": true, "description": "False if the source is not expected to be seen by the site-level measurement" },
+          "scope_reason": { "enum": ["below_detection", "intermittent", "outside_measurement", "other", ""] }
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rate_kgh"],
+        "properties": {
+          "id": { "type": "string" },
+          "unit": { "type": "string", "default": "Site" },
+          "rate_kgh": { "type": "number", "minimum": 0, "description": "Measured site-level (or unit-level) rate, kg CH4 per hour" },
+          "unc_pct": { "type": "number", "minimum": 0, "description": "Expanded uncertainty at 95 % confidence, half-width as a percentage of the reading" }
+        }
+      }
+    },
+    "adjustments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "cause": { "enum": ["missing_source", "operational_event", "maintenance_event", "method_error", "measurement_issue", "upwind", "sampling_extrapolation", "other"] },
+          "label": { "type": "string" },
+          "value": { "type": "number", "description": "Signed effect on the inventory in the comparison basis (t/yr annualized, kg/h instantaneous)" },
+          "annual_t": { "type": "number", "description": "Signed annual effect, t CH4 per year. Defaults to value in annualized mode; required in instantaneous mode to build a Level 5 estimate from adjustments." },
+          "unc_pct": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

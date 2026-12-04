@@ -1,0 +1,158 @@
+{
+  "name": "04-correlated-rho-1",
+  "description": "Same sources as case 01 with fully correlated source errors (rho = 1).",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "correlation": 1,
+      "operating_hours": 8760,
+      "temporal_unc_pct": 20,
+      "outcome": "P1"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 60,
+        "unc_pct": 40
+      },
+      {
+        "id": "s2",
+        "unit": "Site",
+        "annual_t": 40,
+        "unc_pct": 30
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 11.0,
+        "unc_pct": 25
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 12.0,
+        "unc_pct": 25
+      },
+      {
+        "id": "r3",
+        "unit": "Site",
+        "rate_kgh": 10.0,
+        "unc_pct": 25
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 100,
+      "sigma_A": 18.367684449287545,
+      "B": 96.36,
+      "sigma_B": 13.149062273691356,
+      "d": -3.6400000000000006,
+      "sigma_d": 22.589149402003006,
+      "z_stat": -0.1611393122964266,
+      "band_A_contains_B": true,
+      "band_B_contains_A": true,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "pass",
+      "rel_diff": -0.03640000000000001,
+      "material": false,
+      "eu_significant": false,
+      "status": "agreement"
+    },
+    "units": [
+      {
+        "A": 100,
+        "sigma_A": 18.367684449287545,
+        "B": 96.36,
+        "sigma_B": 13.149062273691356,
+        "d": -3.6400000000000006,
+        "sigma_d": 22.589149402003006,
+        "z_stat": -0.1611393122964266,
+        "band_A_contains_B": true,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": -0.03640000000000001,
+        "material": false,
+        "eu_significant": false,
+        "status": "agreement",
+        "unit": "Site",
+        "n_readings": 3
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 100,
+      "sigma_L4": 18.367684449287545,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 100,
+      "sigma_compared_inventory": 18.367684449287545,
+      "site_level": 96.36,
+      "sigma_site_level": 13.149062273691356
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": -3.6400000000000006,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 100
+      },
+      {
+        "key": "unexplained",
+        "value": -3.6400000000000006
+      },
+      {
+        "key": "site_level",
+        "value": 96.36
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 100,
+          "sigma": 18.367684449287545,
+          "U95_pct": 36.00000000000001
+        },
+        "site_based": {
+          "value": 96.36,
+          "sigma": 13.149062273691356,
+          "U95_pct": 26.74521428695456
+        },
+        "L4_plus_diff": {
+          "value": 96.36,
+          "sigma": 29.1142834831052,
+          "U95_pct": 59.21850048004935
+        },
+        "L4_plus_adj": {
+          "value": 100.0,
+          "sigma": 18.367684449287545,
+          "U95_pct": 36.00000000000001
+        }
+      },
+      "selected": {
+        "key": "L4_as_L5",
+        "value": 100,
+        "sigma": 18.367684449287545,
+        "U95_pct": 36.00000000000001
+      },
+      "outcome": "P1"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

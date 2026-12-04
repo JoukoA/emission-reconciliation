@@ -1,0 +1,172 @@
+{
+  "name": "11-confidence-99",
+  "description": "Case 01 evaluated at 99 % confidence.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "confidence": 0.99,
+      "operating_hours": 8760,
+      "temporal_unc_pct": 20,
+      "outcome": "P2a"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 60,
+        "unc_pct": 40
+      },
+      {
+        "id": "s2",
+        "unit": "Site",
+        "annual_t": 40,
+        "unc_pct": 30
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 14.0,
+        "unc_pct": 25
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 15.0,
+        "unc_pct": 25
+      },
+      {
+        "id": "r3",
+        "unit": "Site",
+        "rate_kgh": 13.0,
+        "unc_pct": 25
+      }
+    ],
+    "adjustments": [
+      {
+        "cause": "operational_event",
+        "label": "Unlit flare during survey",
+        "value": 12,
+        "annual_t": 12,
+        "unc_pct": 50
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 2.5758293035489004,
+    "site": {
+      "A": 100,
+      "sigma_A": 13.690463672624245,
+      "B": 122.64,
+      "sigma_B": 16.249279165117876,
+      "d": 22.64,
+      "sigma_d": 21.24777327056598,
+      "z_stat": 1.0655234179932933,
+      "band_A_contains_B": true,
+      "band_B_contains_A": true,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "pass",
+      "rel_diff": 0.22640000000000002,
+      "material": false,
+      "eu_significant": false,
+      "status": "agreement"
+    },
+    "units": [
+      {
+        "A": 100,
+        "sigma_A": 13.690463672624245,
+        "B": 122.64,
+        "sigma_B": 16.249279165117876,
+        "d": 22.64,
+        "sigma_d": 21.24777327056598,
+        "z_stat": 1.0655234179932933,
+        "band_A_contains_B": true,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": 0.22640000000000002,
+        "material": false,
+        "eu_significant": false,
+        "status": "agreement",
+        "unit": "Site",
+        "n_readings": 3
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 100,
+      "sigma_L4": 13.690463672624245,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 100,
+      "sigma_compared_inventory": 13.690463672624245,
+      "site_level": 122.64,
+      "sigma_site_level": 16.249279165117876
+    },
+    "adjustments": {
+      "explained": 12.0,
+      "residual": 10.64,
+      "explained_annual": 12.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 100
+      },
+      {
+        "key": "adjustment",
+        "cause": "operational_event",
+        "value": 12
+      },
+      {
+        "key": "unexplained",
+        "value": 10.64
+      },
+      {
+        "key": "site_level",
+        "value": 122.64
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 100,
+          "sigma": 13.690463672624245,
+          "U95_pct": 26.832815729997478
+        },
+        "site_based": {
+          "value": 122.64,
+          "sigma": 16.249279165117876,
+          "U95_pct": 25.968690425936163
+        },
+        "L4_plus_diff": {
+          "value": 122.64,
+          "sigma": 25.276405292858044,
+          "U95_pct": 40.395339230788785
+        },
+        "L4_plus_adj": {
+          "value": 112.0,
+          "sigma": 14.028550721653907,
+          "U95_pct": 24.549512651549147
+        }
+      },
+      "selected": {
+        "key": "L4_plus_adj",
+        "value": 112.0,
+        "sigma": 14.028550721653907,
+        "U95_pct": 24.549512651549147
+      },
+      "outcome": "P2a"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "name": "12-p3-unresolved",
+  "description": "Unresolved discrepancy: stays at Level 4, no Level 5 estimate selected.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 10,
+      "outcome": "P3"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 20,
+        "unc_pct": 30
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 9.0,
+        "unc_pct": 15
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 10.0,
+        "unc_pct": 15
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 20,
+      "sigma_A": 3.061280741547924,
+      "B": 83.22,
+      "sigma_B": 7.586245071317804,
+      "d": 63.22,
+      "sigma_d": 8.180620640309993,
+      "z_stat": 7.728020009690166,
+      "band_A_contains_B": false,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "fail",
+      "rel_diff": 3.161,
+      "material": true,
+      "eu_significant": true,
+      "status": "discrepancy"
+    },
+    "units": [
+      {
+        "A": 20,
+        "sigma_A": 3.061280741547924,
+        "B": 83.22,
+        "sigma_B": 7.586245071317804,
+        "d": 63.22,
+        "sigma_d": 8.180620640309993,
+        "z_stat": 7.728020009690166,
+        "band_A_contains_B": false,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": 3.161,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Site",
+        "n_readings": 2
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 20,
+      "sigma_L4": 3.061280741547924,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 20,
+      "sigma_compared_inventory": 3.061280741547924,
+      "site_level": 83.22,
+      "sigma_site_level": 7.586245071317804
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": 63.22,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 20
+      },
+      {
+        "key": "unexplained",
+        "value": 63.22
+      },
+      {
+        "key": "site_level",
+        "value": 83.22
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 20,
+          "sigma": 3.061280741547924,
+          "U95_pct": 30.0
+        },
+        "site_based": {
+          "value": 83.22,
+          "sigma": 7.586245071317804,
+          "U95_pct": 17.86681941561811
+        },
+        "L4_plus_diff": {
+          "value": 83.22,
+          "sigma": 8.73464331494069,
+          "U95_pct": 20.571480791981863
+        },
+        "L4_plus_adj": {
+          "value": 20.0,
+          "sigma": 3.061280741547924,
+          "U95_pct": 30.0
+        }
+      },
+      "selected": null,
+      "outcome": "P3"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

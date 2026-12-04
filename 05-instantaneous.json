@@ -1,0 +1,160 @@
+{
+  "name": "05-instantaneous",
+  "description": "Instantaneous reconciliation in kg/h with annual inventory values for Level 5. Outcome P2b using the annual difference.",
+  "input": {
+    "settings": {
+      "mode": "instantaneous",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 30,
+      "outcome": "P2b",
+      "l5_basis": "difference"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 70,
+        "unc_pct": 30,
+        "rate_kgh": 7.0
+      },
+      {
+        "id": "s2",
+        "unit": "Site",
+        "annual_t": 25,
+        "unc_pct": 50,
+        "rate_kgh": 2.6
+      },
+      {
+        "id": "s3",
+        "unit": "Site",
+        "annual_t": 5,
+        "unc_pct": 80,
+        "rate_kgh": 0.5
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 14.0,
+        "unc_pct": 20
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "instantaneous",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 10.1,
+      "sigma_A": 1.2765536613809292,
+      "B": 14.0,
+      "sigma_B": 1.428597679389031,
+      "d": 3.9000000000000004,
+      "sigma_d": 1.9158498323043955,
+      "z_stat": 2.03565015077881,
+      "band_A_contains_B": false,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "fail",
+      "rel_diff": 0.3861386138613862,
+      "material": true,
+      "eu_significant": true,
+      "status": "discrepancy"
+    },
+    "units": [
+      {
+        "A": 10.1,
+        "sigma_A": 1.2765536613809292,
+        "B": 14.0,
+        "sigma_B": 1.428597679389031,
+        "d": 3.9000000000000004,
+        "sigma_d": 1.9158498323043955,
+        "z_stat": 2.03565015077881,
+        "band_A_contains_B": false,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": 0.3861386138613862,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Site",
+        "n_readings": 1
+      }
+    ],
+    "flags": [
+      {
+        "code": "single_reading",
+        "unit": "Site"
+      }
+    ],
+    "annual": {
+      "L4": 100,
+      "sigma_L4": 12.63486736971391,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 100,
+      "sigma_compared_inventory": 12.63486736971391,
+      "site_level": 122.64,
+      "sigma_site_level": 22.56086397050155
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": 3.9000000000000004,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 10.1
+      },
+      {
+        "key": "unexplained",
+        "value": 3.9000000000000004
+      },
+      {
+        "key": "site_level",
+        "value": 14.0
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 100,
+          "sigma": 12.63486736971391,
+          "U95_pct": 24.763884994079586
+        },
+        "site_based": {
+          "value": 122.64,
+          "sigma": 22.56086397050155,
+          "U95_pct": 36.05551275463989
+        },
+        "L4_plus_diff": {
+          "value": 122.64,
+          "sigma": 28.77972081164092,
+          "U95_pct": 45.99414242982229
+        },
+        "L4_plus_adj": {
+          "value": 100.0,
+          "sigma": 12.63486736971391,
+          "U95_pct": 24.763884994079586
+        }
+      },
+      "selected": {
+        "key": "L4_plus_diff",
+        "value": 122.64,
+        "sigma": 28.77972081164092,
+        "U95_pct": 45.99414242982229
+      },
+      "outcome": "P2b"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

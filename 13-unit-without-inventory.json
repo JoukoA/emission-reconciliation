@@ -1,0 +1,182 @@
+{
+  "name": "13-unit-without-inventory",
+  "description": "A unit has readings but no inventory sources.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 0,
+      "outcome": "P2c"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Pad A",
+        "annual_t": 20,
+        "unc_pct": 30
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Pad A",
+        "rate_kgh": 2.5,
+        "unc_pct": 20
+      },
+      {
+        "id": "r2",
+        "unit": "Pad A",
+        "rate_kgh": 2.3,
+        "unc_pct": 20
+      },
+      {
+        "id": "r3",
+        "unit": "Pad B",
+        "rate_kgh": 1.0,
+        "unc_pct": 20
+      },
+      {
+        "id": "r4",
+        "unit": "Pad B",
+        "rate_kgh": 1.2,
+        "unc_pct": 20
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 20,
+      "sigma_A": 3.061280741547924,
+      "B": 30.66,
+      "sigma_B": 2.0802450125584326,
+      "d": 10.66,
+      "sigma_d": 3.7011969808220746,
+      "z_stat": 2.8801493287807403,
+      "band_A_contains_B": false,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "fail",
+      "rel_diff": 0.533,
+      "material": true,
+      "eu_significant": true,
+      "status": "discrepancy"
+    },
+    "units": [
+      {
+        "A": 20,
+        "sigma_A": 3.061280741547924,
+        "B": 21.024,
+        "sigma_B": 1.7528904652297368,
+        "d": 1.024000000000001,
+        "sigma_d": 3.527614599366763,
+        "z_stat": 0.29028114357612017,
+        "band_A_contains_B": true,
+        "band_B_contains_A": true,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "pass",
+        "rel_diff": 0.051200000000000044,
+        "material": false,
+        "eu_significant": false,
+        "status": "agreement",
+        "unit": "Pad A",
+        "n_readings": 2
+      },
+      {
+        "A": 0,
+        "sigma_A": 0.0,
+        "B": 9.636,
+        "sigma_B": 1.1201760259802518,
+        "d": 9.636,
+        "sigma_d": 1.1201760259802518,
+        "z_stat": 8.602219451686317,
+        "band_A_contains_B": null,
+        "band_B_contains_A": false,
+        "quantified_A": false,
+        "quantified_B": true,
+        "agreement": "fail",
+        "rel_diff": null,
+        "material": true,
+        "eu_significant": true,
+        "status": "discrepancy",
+        "unit": "Pad B",
+        "n_readings": 2
+      }
+    ],
+    "flags": [
+      {
+        "code": "unit_no_inventory",
+        "unit": "Pad B"
+      }
+    ],
+    "annual": {
+      "L4": 20,
+      "sigma_L4": 3.061280741547924,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 20,
+      "sigma_compared_inventory": 3.061280741547924,
+      "site_level": 30.66,
+      "sigma_site_level": 2.0802450125584326
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": 10.66,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 20
+      },
+      {
+        "key": "unexplained",
+        "value": 10.66
+      },
+      {
+        "key": "site_level",
+        "value": 30.66
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 20,
+          "sigma": 3.061280741547924,
+          "U95_pct": 30.0
+        },
+        "site_based": {
+          "value": 30.66,
+          "sigma": 2.0802450125584326,
+          "U95_pct": 13.298125582627529
+        },
+        "L4_plus_diff": {
+          "value": 30.66,
+          "sigma": 4.80315509529087,
+          "U95_pct": 30.704536852348845
+        },
+        "L4_plus_adj": {
+          "value": 20.0,
+          "sigma": 3.061280741547924,
+          "U95_pct": 30.0
+        }
+      },
+      "selected": {
+        "key": "site_based",
+        "value": 30.66,
+        "sigma": 2.0802450125584326,
+        "U95_pct": 13.298125582627529
+      },
+      "outcome": "P2c"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}

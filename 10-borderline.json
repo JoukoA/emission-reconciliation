@@ -1,0 +1,145 @@
+{
+  "name": "10-borderline",
+  "description": "Site-level inside the inventory band but the inventory is outside the (tighter) site-level band: partial.",
+  "input": {
+    "settings": {
+      "mode": "annualized",
+      "operating_hours": 8760,
+      "temporal_unc_pct": 0,
+      "outcome": "P1"
+    },
+    "sources": [
+      {
+        "id": "s1",
+        "unit": "Site",
+        "annual_t": 100,
+        "unc_pct": 60
+      }
+    ],
+    "readings": [
+      {
+        "id": "r1",
+        "unit": "Site",
+        "rate_kgh": 7.0,
+        "unc_pct": 10
+      },
+      {
+        "id": "r2",
+        "unit": "Site",
+        "rate_kgh": 7.0,
+        "unc_pct": 10
+      }
+    ],
+    "schema": "ogmp-reconcile/0.1"
+  },
+  "expected": {
+    "spec_version": "0.1",
+    "mode": "annualized",
+    "z": 1.959963984540054,
+    "site": {
+      "A": 100,
+      "sigma_A": 30.61280741547924,
+      "B": 61.32,
+      "sigma_B": 2.212274723636534,
+      "d": -38.68,
+      "sigma_d": 30.69263979051104,
+      "z_stat": -1.2602369904969313,
+      "band_A_contains_B": true,
+      "band_B_contains_A": false,
+      "quantified_A": true,
+      "quantified_B": true,
+      "agreement": "partial",
+      "rel_diff": -0.3868,
+      "material": true,
+      "eu_significant": false,
+      "status": "borderline"
+    },
+    "units": [
+      {
+        "A": 100,
+        "sigma_A": 30.61280741547924,
+        "B": 61.32,
+        "sigma_B": 2.212274723636534,
+        "d": -38.68,
+        "sigma_d": 30.69263979051104,
+        "z_stat": -1.2602369904969313,
+        "band_A_contains_B": true,
+        "band_B_contains_A": false,
+        "quantified_A": true,
+        "quantified_B": true,
+        "agreement": "partial",
+        "rel_diff": -0.3868,
+        "material": true,
+        "eu_significant": false,
+        "status": "borderline",
+        "unit": "Site",
+        "n_readings": 2
+      }
+    ],
+    "flags": [],
+    "annual": {
+      "L4": 100,
+      "sigma_L4": 30.61280741547924,
+      "omitted": 0,
+      "sigma_omitted": 0.0,
+      "compared_inventory": 100,
+      "sigma_compared_inventory": 30.61280741547924,
+      "site_level": 61.32,
+      "sigma_site_level": 2.212274723636534
+    },
+    "adjustments": {
+      "explained": 0.0,
+      "residual": -38.68,
+      "explained_annual": 0.0
+    },
+    "waterfall": [
+      {
+        "key": "inventory",
+        "value": 100
+      },
+      {
+        "key": "unexplained",
+        "value": -38.68
+      },
+      {
+        "key": "site_level",
+        "value": 61.32
+      }
+    ],
+    "level5": {
+      "candidates": {
+        "L4_as_L5": {
+          "value": 100,
+          "sigma": 30.61280741547924,
+          "U95_pct": 60.0
+        },
+        "site_based": {
+          "value": 61.32,
+          "sigma": 2.212274723636534,
+          "U95_pct": 7.071067811865472
+        },
+        "L4_plus_diff": {
+          "value": 61.32,
+          "sigma": 43.34953419781212,
+          "U95_pct": 138.55760889481274
+        },
+        "L4_plus_adj": {
+          "value": 100.0,
+          "sigma": 30.61280741547924,
+          "U95_pct": 60.0
+        }
+      },
+      "selected": {
+        "key": "L4_as_L5",
+        "value": 100,
+        "sigma": 30.61280741547924,
+        "U95_pct": 60.0
+      },
+      "outcome": "P1"
+    }
+  },
+  "tolerance": {
+    "rel": 1e-09,
+    "abs": 1e-09
+  }
+}
